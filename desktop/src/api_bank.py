@@ -160,6 +160,13 @@ def existing_fingerprints(bank: str = BANK_ALL,
     return set(fps)
 
 
+def invalidate(bank: str = BANK_API) -> None:
+    """清掉某库的内存缓存（外部直接改写了题库文件后调用）。"""
+    _cache[bank] = {"key": None, "rows": []}
+    _fp_cache["key"][bank] = None
+    _fp_cache["set"].pop(bank, None)
+
+
 def rows_for_task(task_id: str) -> List[Dict[str, Any]]:
     """某个任务生成的全部题目（API 库，文件顺序，旧 → 新）。"""
     if not task_id:

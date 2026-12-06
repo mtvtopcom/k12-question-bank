@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(HERE)
 LOGO_SRC = os.path.join(PROJECT_ROOT, "assets", "logo.png")
 APP_NAME = "K12 题库工厂"
-APP_VERSION = "1.13.1"
+APP_VERSION = "1.14.0"
 BUNDLE = os.path.join(HERE, f"{APP_NAME}.app")
 CONTENTS = os.path.join(BUNDLE, "Contents")
 MACOS = os.path.join(CONTENTS, "MacOS")
@@ -155,7 +155,8 @@ def bundle_sources():
     shutil.rmtree(BUNDLE_PROJECT, ignore_errors=True)
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo",
                                     "output", "backups", "build", "*.app")
-    for rel in ("desktop/src", "desktop/original", "knowledge-map", "src", "assets"):
+    for rel in ("desktop/src", "desktop/seed", "desktop/original",
+                "knowledge-map", "src", "assets"):
         src = os.path.join(PROJECT_ROOT, rel)
         if os.path.isdir(src):
             shutil.copytree(src, os.path.join(BUNDLE_PROJECT, rel),
@@ -164,6 +165,7 @@ def bundle_sources():
     required = [
         os.path.join(BUNDLE_PROJECT, "knowledge-map", "volumes"),
         os.path.join(BUNDLE_PROJECT, "desktop", "original", "library.json.gz"),
+        os.path.join(BUNDLE_PROJECT, "desktop", "seed", "all_questions.jsonl.gz"),
     ]
     missing = [p for p in required if not os.path.exists(p)]
     if missing:

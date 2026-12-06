@@ -25,9 +25,10 @@ import bank_import  # noqa: E402
 import api_client  # noqa: E402
 import api_config  # noqa: E402
 import api_task  # noqa: E402
+import seed_bank  # noqa: E402
 
 APP_TITLE = "K12 题库工厂"
-VERSION = "1.13.1"
+VERSION = "1.14.0"
 
 # 难度 1-4 的文字描述（界面统一显示，不再写「难度1」）
 DIFFICULTY_LABEL = {1: "容易", 2: "中等", 3: "较难", 4: "难"}
@@ -359,6 +360,12 @@ class App:
         self._api_poll_id = None
         self._api_hint_id = None
 
+        # 新装首启动：内置样题库导入（后台线程 + 主线程轮询队列）
+        self._seed_queue = queue.Queue()
+        self._seed_poll_id = None
+        self._seed_running = False
+        self._seed_silent = True
+
         # Tk 回调里的异常默认只打到 stdout（打包后看不到），
         # 统一收集到 crash.log，避免界面无声卡住还查不到原因
         self.root.report_callback_exception = self._on_tk_error
@@ -369,6 +376,7 @@ class App:
         self._refresh_tree()
         self.refresh_list()               # 未选册时列出全部册的知识点
         self._update_status()
+        self._seed_on_start()             # 全新安装时把内置样题库导入「全部题库」
 
     # ---------------- 样式 ----------------
     def _build_style(self):
@@ -491,6 +499,7 @@ class App:
         m_tools.add_cascade(label="本地模板引擎（旧）", menu=m_local)
         m_tools.add_separator()
         m_tools.add_command(label="运行全部校验", command=self.run_checks)
+        m_tools.add_command(label="导入内置样题库…", command=self.import_seed_bank)
         m_tools.add_command(label="刷新数据", command=self.reload_all)
         menubar.add_cascade(label="工具", menu=m_tools)
 
@@ -2859,10 +2868,102 @@ class App:
                  f"题库 {api_total}（API）+ {all_total}（全部） · "
                  + " / ".join(parts))
 
+    # ---------------- 内置样题库（新装自带） ----------------
+    def _seed_on_start(self):
+        """只在全新安装、全部题库为空时自动导入一次，之后不再打扰。"""
+        ok, _reason = seed_bank.should_auto_seed()
+        if not ok:
+            return
+        self._seed_silent = True
+        self._start_seed(force_copy=True)
+
+    def _start_seed(self, force_copy: bool):
+        if self._seed_running:
+            return
+        self._seed_running = True
+        self.lbl_msg.configure(text="正在导入内置样题库（首次启动只需一次）…")
+        threading.Thread(target=self._seed_worker, args=(force_copy,),
+                         daemon=True).start()
+        self._seed_poll()
+
+    def _seed_worker(self, force_copy: bool):
+        def progress(done, total, _phase):
+            self._seed_queue.put(("progress", done, total))
+
+        try:
+            added = seed_bank.import_seed(progress=progress, force_copy=force_copy)
+            self._seed_queue.put(("done", added, seed_bank.seed_count()))
+        except Exception as exc:  # noqa: BLE001 —— 导入失败要能看到原因
+            self._seed_queue.put(("error", f"{type(exc).__name__}: {exc}"))
+
+    def _seed_poll(self):
+        """主线程轮询后台进度：Tk 不能从子线程直接改界面。"""
+        self._seed_poll_id = None
+        while True:
+            try:
+                item = self._seed_queue.get_nowait()
+            except queue.Empty:
+                break
+            kind = item[0]
+            if kind == "progress":
+                _, done, total = item
+                if total:
+                    self.lbl_msg.configure(
+                        text=f"正在导入内置样题库 {done:,} / {total:,} 题…")
+            elif kind == "done":
+                self._seed_running = False
+                self._seed_done(item[1], item[2])
+                return
+            else:
+                self._seed_running = False
+                self.lbl_msg.configure(text="内置样题库导入失败")
+                messagebox.showwarning(
+                    "内置样题库",
+                    f"导入失败：{item[1]}\n\n可在「工具 → 导入内置样题库…」重试。")
+                return
+        if self._seed_running:
+            self._seed_poll_id = self.root.after(300, self._seed_poll)
+
+    def _seed_done(self, added: int, total: int) -> None:
+        try:
+            self.bank_all_page.refresh()
+        except Exception:  # noqa: BLE001
+            pass
+        self._update_status()
+        if self._seed_silent:
+            self.lbl_msg.configure(
+                text=f"已自带内置样题库 {added:,} 题 · 来源 K12 题库工厂（CC BY 4.0）")
+        else:
+            skipped = max(0, total - added)
+            messagebox.showinfo(
+                "导入内置样题库",
+                f"新增 {added:,} 题，跳过重复 {skipped:,} 题。\n"
+                f"「全部题库」现有 {seed_bank.bank_count():,} 题。")
+
+    def import_seed_bank(self):
+        """菜单入口：手动导入内置样题库（按 ID 与内容排重，只补缺）。"""
+        if self._seed_running:
+            messagebox.showinfo("内置样题库", "正在导入中，请稍候。")
+            return
+        if not seed_bank.seed_path():
+            messagebox.showwarning("内置样题库", "当前安装包内没有内置题库文件。")
+            return
+        total = seed_bank.seed_count()
+        current = seed_bank.bank_count()
+        if not messagebox.askyesno(
+                "导入内置样题库",
+                f"把内置样题库（{total:,} 题）导入「全部题库」？\n\n"
+                f"当前「全部题库」已有 {current:,} 题；导入按题目 ID 与内容自动排重，\n"
+                "只补缺少的题，不删不改已有题。\n\n"
+                "题库来源：K12 题库工厂（github.com/mtvtopcom/k12-question-bank）\n"
+                "许可：CC BY 4.0，转载或再分发请注明来源。"):
+            return
+        self._seed_silent = False
+        self._start_seed(force_copy=current == 0)
+
     def toast(self, msg: str):
         self.lbl_msg.configure(text=msg)
         self.root.after(5000, lambda: self.lbl_msg.configure(text=""))
-
     def help_dialog(self):
         messagebox.showinfo("使用说明", """【模块一 · 知识点管理】
 1. 左侧知识地图按 学段 → 科目 → 年级 → 册 组织，默认全部收起，
@@ -2934,8 +3035,10 @@ class App:
 
 【模块五 · 全部题库】
 24. 一级标签页，管导入的题和从 API 题库合并来的题。
-25. 「导入题库…」支持 JSON / CSV / TSV / TXT / Excel(.xlsx/.xlsm)，可一次多选；
-    旧版 .xls 若是 HTML/XML 表格也能直接读，二进制老格式会提示另存为 .xlsx。
+    全新安装首次启动、本库为空时会自动导入安装包内置的 130,591 道样题（约 1 秒，
+    只导入一次）；之后可用「工具 → 导入内置样题库…」按需补题，按 ID + 内容排重。
+25. 「导入题库…」支持 JSON / JSONL / JSON(.gz) / CSV / TSV / TXT / Excel(.xlsx/.xlsm)，
+    可一次多选；旧版 .xls 若是 HTML/XML 表格也能直接读，二进制老格式会提示另存为 .xlsx。
     表头中英文都认（题干 / question、选项A / option_a…）；文件里没有学科年级时，
     按知识点 ID 或名称回查知识地图自动补齐，本软件自己导出的 JSON/TXT 也能直接导回。
 26. 导入按「题干 + 选项」自动排重，重复题过滤；题干选项相同但答案不同的算冲突，
@@ -3633,8 +3736,8 @@ class BankPage:
         paths = filedialog.askopenfilenames(
             parent=self.root, title="导入题库到「全部题库」（可多选）",
             initialdir=os.path.expanduser("~/Desktop"),
-            filetypes=[("题库文件", "*.json *.csv *.tsv *.txt *.xlsx *.xlsm *.xls"),
-                       ("JSON", "*.json"),
+            filetypes=[("题库文件", "*.json *.jsonl *.json.gz *.jsonl.gz *.csv *.tsv *.txt *.xlsx *.xlsm *.xls *.gz"),
+                       ("JSON", "*.json *.jsonl *.json.gz *.jsonl.gz"),
                        ("表格", "*.csv *.tsv *.xlsx *.xlsm *.xls"),
                        ("文本", "*.txt"), ("所有文件", "*.*")])
         if not paths:

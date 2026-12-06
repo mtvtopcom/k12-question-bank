@@ -1,0 +1,20 @@
+{
+  "seed_version": "2026.12.06",
+  "count": 130591,
+  "generated_at": "2026-12-06T20:10:03",
+  "source": "K12 题库工厂 全部题库导出 K12全部题库_20261204.json",
+  "categories": {
+    "小学语文": 26400,
+    "小学数学": 24200,
+    "小学英语": 38206,
+    "初中语文": 15600,
+    "初中数学": 14395,
+    "初中英语": 11790
+  },
+  "license": "CC BY 4.0",
+  "attribution": "题库来自「K12 题库工厂」（https://github.com/mtvtopcom/k12-question-bank），按 CC BY 4.0 许可使用。",
+  "sha256_uncompressed": "23e815cecb5bcb0f32b93836c8ac4411ce0f08d1eebbe6ebdd2b2bc832e25c33",
+  "sha256_gz": "ae1e962390cf9f2e1c52b9a95c20462face75016b9d2da9890b1c264914e6fd2",
+  "bytes_uncompressed": 134104003,
+  "bytes_gz": 20304921
+}

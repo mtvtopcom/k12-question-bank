@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
+import gzip
 import io
 import json
 import os
@@ -29,7 +30,7 @@ from xml.etree import ElementTree as ET
 import api_bank
 
 SUPPORTED_EXTS = (".json", ".jsonl", ".csv", ".tsv", ".txt",
-                  ".xlsx", ".xlsm", ".xls")
+                  ".xlsx", ".xlsm", ".xls", ".gz")
 
 _MAIN_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 _REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -155,6 +156,9 @@ def _clean(value: Any) -> str:
 def _read_text(path: str) -> str:
     with open(path, "rb") as f:
         raw = f.read()
+    if raw[:2] == b"\x1f\x8b":                 # .gz（题库/ 里的大文件按 gzip 分发）
+        with gzip.open(path, "rb") as g:
+            raw = g.read()
     for enc in ("utf-8-sig", "utf-8", "gb18030", "big5"):
         try:
             return raw.decode(enc)
@@ -756,6 +760,8 @@ def parse_file(path: str, now: Optional[str] = None) -> Tuple[List[Dict[str, Any
     """按扩展名解析单个文件，返回 (记录, 无效行数)。"""
     now = now or dt.datetime.now().isoformat(timespec="seconds")
     ext = os.path.splitext(path)[1].lower()
+    if ext == ".gz":                       # xxx.json.gz → 按内层扩展名解析
+        ext = os.path.splitext(os.path.splitext(path)[0])[1].lower()
     if ext == ".json":
         return parse_json(path, now)
     if ext == ".jsonl":
