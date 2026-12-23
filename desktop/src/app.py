@@ -26,6 +26,7 @@ import api_client  # noqa: E402
 import api_config  # noqa: E402
 import api_task  # noqa: E402
 import seed_bank  # noqa: E402
+import plat  # noqa: E402
 
 APP_TITLE = "K12 题库工厂"
 VERSION = "1.14.0"
@@ -81,7 +82,7 @@ class ClickCombo(tk.Menubutton):
                          activebackground="#EAF1FE", activeforeground=LIGHT_TEXT,
                          highlightthickness=0, borderwidth=1, **kw)
         self.var = variable
-        self.menu = tk.Menu(self, tearoff=0, font=("", 12))
+        self.menu = tk.Menu(self, tearoff=0, font=(plat.UI_FONT, 12))
         self.configure(menu=self.menu)
         self._rebuild_menu()
         self.var.trace_add("write", self._on_var_write)
@@ -140,7 +141,7 @@ class HelpDot(tk.Label):
 
     def __init__(self, master, title: str, brief: str, detail: str, **kw):
         super().__init__(master, text="?", width=2, anchor="center",
-                         font=("", 11, "bold"), foreground="#2F6FEB",
+                         font=(plat.UI_FONT, 11, "bold"), foreground="#2F6FEB",
                          background=LIGHT_BG, cursor="pointinghand", **kw)
         self._title, self._brief, self._detail = title, brief, detail
         self._tip = None
@@ -172,7 +173,7 @@ class HelpDot(tk.Label):
         tip.wm_overrideredirect(True)
         tip.configure(background="#2B2B30")
         tk.Label(tip, text=self._brief, justify="left", background="#2B2B30",
-                 foreground="#FFFFFF", font=("", 11), wraplength=340,
+                 foreground="#FFFFFF", font=(plat.UI_FONT, 11), wraplength=340,
                  padx=10, pady=7).pack()
         tip.wm_geometry(f"+{self.winfo_rootx() + 18}+{self.winfo_rooty() + 20}")
         try:
@@ -208,8 +209,11 @@ def use_light_appearance(win) -> None:
     """把窗口固定为浅色外观，避免跟随 macOS 深色模式变黑。
 
     macOS 要求窗口先完成布局才能读写外观，因此先 update_idletasks，
-    失败时再延迟重试几次。
+    失败时再延迟重试几次。其它平台没有这套 API，直接跳过。
     """
+    if sys.platform != "darwin":
+        return
+
     def apply(attempt: int = 0) -> None:
         try:
             win.update_idletasks()
@@ -322,7 +326,7 @@ def _close_dialog(win, result, value):
 class App:
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.root.title(APP_TITLE)
+        self.root.title(APP_TITLE if sys.platform == "darwin" else f"{APP_TITLE} v{VERSION}")
         self.root.geometry("1360x860")
         self.root.minsize(1080, 700)
         self.root.configure(background=LIGHT_BG)
@@ -385,22 +389,22 @@ class App:
             st.theme_use("aqua")
         st.configure("Treeview", rowheight=25)
         # AI 选点列表：行高与字号、勾选框比例协调
-        st.configure("AI.Treeview", rowheight=28, font=("", 12),
+        st.configure("AI.Treeview", rowheight=28, font=(plat.UI_FONT, 12),
                      background=LIGHT_PANEL, fieldbackground=LIGHT_PANEL,
                      foreground=LIGHT_TEXT)
-        st.configure("AI.Treeview.Heading", font=("", 11, "bold"))
+        st.configure("AI.Treeview.Heading", font=(plat.UI_FONT, 11, "bold"))
         st.configure("TButton", padding=5)
         st.configure("Toolbar.TButton", padding=6)
-        st.configure("Title.TLabel", font=("", 15, "bold"))
+        st.configure("Title.TLabel", font=(plat.UI_FONT, 15, "bold"))
         st.configure("Sub.TLabel", foreground="#555555")
-        st.configure("Head.TLabel", font=("", 11, "bold"))
-        st.configure("Hint.TLabel", foreground="#6B6B70", font=("", 10))
-        st.configure("SourceSub.TLabel", foreground="#3F4A5A", font=("", 11))
-        st.configure("Status.TLabel", foreground="#2F3B4A", font=("", 11))
+        st.configure("Head.TLabel", font=(plat.UI_FONT, 11, "bold"))
+        st.configure("Hint.TLabel", foreground="#6B6B70", font=(plat.UI_FONT, 10))
+        st.configure("SourceSub.TLabel", foreground="#3F4A5A", font=(plat.UI_FONT, 11))
+        st.configure("Status.TLabel", foreground="#2F3B4A", font=(plat.UI_FONT, 11))
         st.configure("TLabelframe", background=LIGHT_BG, bordercolor="#D6D6DA",
                      relief="solid", borderwidth=1)
         st.configure("TLabelframe.Label", background=LIGHT_BG, foreground="#4A4A4F",
-                     font=("", 11, "bold"))
+                     font=(plat.UI_FONT, 11, "bold"))
         # 固定浅色配色：所有面板、列表、标签统一白天色
         st.configure("TFrame", background=LIGHT_BG)
         st.configure("TLabel", background=LIGHT_BG, foreground=LIGHT_TEXT)
@@ -601,7 +605,7 @@ class App:
         self.lbl_detail = ttk.Label(right, text="详情（选中知识点）", style="Head.TLabel")
         self.lbl_detail.grid(row=3, column=0, sticky="w", pady=(8, 4))
         self.detail = scrolledtext.ScrolledText(right, wrap="word", height=10,
-                                                font=("", 12), background=LIGHT_PANEL,
+                                                font=(plat.UI_FONT, 12), background=LIGHT_PANEL,
                                                 foreground=LIGHT_TEXT, insertbackground=LIGHT_TEXT)
         self.detail.grid(row=4, column=0, sticky="nsew", columnspan=2)
         self.detail.configure(state="disabled")
@@ -770,7 +774,7 @@ class App:
         self.ai_lbl_status.pack(side="left", padx=12)
 
         # 提示词输出（可编辑微调）
-        self.ai_text = scrolledtext.ScrolledText(parent, wrap="word", font=("", 12),
+        self.ai_text = scrolledtext.ScrolledText(parent, wrap="word", font=(plat.UI_FONT, 12),
                                                  background=LIGHT_PANEL, foreground=LIGHT_TEXT,
                                                  insertbackground=LIGHT_TEXT, padx=10, pady=8)
         self.ai_text.grid(row=6, column=0, sticky="nsew", columnspan=2)
@@ -1324,7 +1328,7 @@ class App:
             "· 服务商不支持这个参数时，软件会自动改回默认方式，\n"
             "  日志里会写「该模型不支持关闭深度思考」，不影响出题"
         ).pack(side="left", padx=(2, 0))
-        self.api_lbl_think = tk.Label(think_cell, text="", font=("", 10), anchor="w")
+        self.api_lbl_think = tk.Label(think_cell, text="", font=(plat.UI_FONT, 10), anchor="w")
         self.api_lbl_think.pack(side="left", padx=(8, 0))
 
         for _var in (self.api_var_temp, self.api_var_max_tokens,
@@ -1347,11 +1351,11 @@ class App:
         band.grid(row=0, column=0, sticky="ew")
         self.api_lbl_source = tk.Label(
             band, text="", background="#EDF4FE", foreground="#0B4F8A",
-            font=("", 15, "bold"), anchor="w", padx=12, pady=7)
+            font=(plat.UI_FONT, 15, "bold"), anchor="w", padx=12, pady=7)
         self.api_lbl_source.pack(side="left")
         self.api_lbl_source_total = tk.Label(
             band, text="", background="#EDF4FE", foreground="#C0392B",
-            font=("", 16, "bold"), anchor="w", pady=7)
+            font=(plat.UI_FONT, 16, "bold"), anchor="w", pady=7)
         self.api_lbl_source_total.pack(side="left")
         ttk.Button(src, text="去选择知识点", command=self.api_goto_prompt).grid(
             row=0, column=1, sticky="e", padx=(8, 0))
@@ -1454,7 +1458,7 @@ class App:
         ttk.Button(log_head, text="清空日志", command=self.api_clear_log).pack(
             side="right")
         self.api_log = scrolledtext.ScrolledText(right, height=6, wrap="none",
-                                                 font=("Menlo", 10),
+                                                 font=(plat.MONO_FONT, 10),
                                                  background=LIGHT_PANEL,
                                                  foreground=LIGHT_TEXT,
                                                  insertbackground=LIGHT_TEXT)
@@ -1924,7 +1928,7 @@ class App:
         sel = list(self.api_item_tree.selection())
         if not sel:
             messagebox.showinfo("提示", "先在进度明细里选中要删除的知识点"
-                                       "（可按住 Command 多选）。")
+                                       f"（可按住 {plat.MOD_KEY} 多选）。")
             return
         names = [str(self.api_item_tree.item(i, "values")[0]) for i in sel]
         preview = "、".join(names[:3]) + ("…" if len(names) > 3 else "")
@@ -2548,8 +2552,8 @@ class App:
                     self.detail.insert("end", "—\n")
             else:
                 self.detail.insert("end", f"{value or '—'}\n")
-        self.detail.tag_configure("title", font=("", 14, "bold"))
-        self.detail.tag_configure("label", font=("", 11, "bold"), foreground="#185FA5")
+        self.detail.tag_configure("title", font=(plat.UI_FONT, 14, "bold"))
+        self.detail.tag_configure("label", font=(plat.UI_FONT, 11, "bold"), foreground="#185FA5")
         self.detail.configure(state="disabled")
 
     def clear_filters(self):
@@ -2797,7 +2801,7 @@ class App:
         win.title("校验结果")
         win.geometry("900x680")
         use_light_appearance(win)
-        txt = scrolledtext.ScrolledText(win, wrap="none", font=("Menlo", 11),
+        txt = scrolledtext.ScrolledText(win, wrap="none", font=(plat.MONO_FONT, 11),
                                         background=LIGHT_PANEL, foreground=LIGHT_TEXT)
         txt.pack(fill="both", expand=True, padx=8, pady=8)
         txt.insert("end", "正在运行校验，请稍候…\n")
@@ -3011,7 +3015,7 @@ class App:
 15. 「暂停」「停止」立即生效（所有在途请求一起放弃，一秒内停下）；暂停时明细和
     任务状态都会显示「暂停中 / 已暂停」。已完成的题目都保留，直接关掉软件也不会丢进度，
     下次打开会显示「已暂停」，选中后点「继续」即从断点接着生成。
-16. 进度明细里选中知识点行，点「删除选中」可把它从本次任务移除（按住 Command 可多选）；
+16. 进度明细里选中知识点行，点「删除选中」可把它从本次任务移除（按住 """ + plat.MOD_KEY + """ 可多选）；
     「清空明细」移除当前任务的全部知识点。两者都只改任务，不动已经生成的题目。
     任务下拉旁的「删除任务」会删掉任务进度和它的 JSON 存档，题库里的题目保留。
 17. 每个任务在数据目录 exports/ 下有一份独立 JSON（文件名 = 任务名），运行中会
@@ -3104,7 +3108,7 @@ class PromptDialog:
 
         ttk.Label(self.win, text="提示词（可直接编辑微调，复制后粘贴到大模型）",
                   style="Head.TLabel").pack(anchor="w", padx=14, pady=(2, 4))
-        self.txt = scrolledtext.ScrolledText(self.win, wrap="word", font=("", 12),
+        self.txt = scrolledtext.ScrolledText(self.win, wrap="word", font=(plat.UI_FONT, 12),
                                              background=LIGHT_PANEL, foreground=LIGHT_TEXT,
                                              insertbackground=LIGHT_TEXT, padx=10, pady=8)
         self.txt.pack(fill="both", expand=True, padx=12)
@@ -3286,7 +3290,7 @@ class QuestionDialog:
         win.geometry("760x560")
         win.transient(self.win)
         use_light_appearance(win)
-        txt = scrolledtext.ScrolledText(win, wrap="word", font=("", 13), padx=14, pady=12,
+        txt = scrolledtext.ScrolledText(win, wrap="word", font=(plat.UI_FONT, 13), padx=14, pady=12,
                                         background=LIGHT_PANEL, foreground=LIGHT_TEXT)
         txt.pack(fill="both", expand=True)
         txt.insert("end", f"{store.question_kind(q)} · 难度 {q['difficulty']} · {q['bloom']}\n", ("meta",))
@@ -3301,11 +3305,11 @@ class QuestionDialog:
         txt.insert("end", "\n解析\n", ("label",))
         txt.insert("end", q["explanation"] + "\n\n", ("expl",))
         txt.insert("end", f"题目 ID：{q['id']}\n引擎：{q['source']} {q['generator_version']}", ("meta",))
-        txt.tag_configure("meta", foreground="#666666", font=("", 11))
-        txt.tag_configure("stem", font=("", 14, "bold"))
-        txt.tag_configure("label", font=("", 12, "bold"), foreground="#185FA5")
-        txt.tag_configure("correct", foreground="#0F6E56", font=("", 13, "bold"))
-        txt.tag_configure("opt", font=("", 13))
+        txt.tag_configure("meta", foreground="#666666", font=(plat.UI_FONT, 11))
+        txt.tag_configure("stem", font=(plat.UI_FONT, 14, "bold"))
+        txt.tag_configure("label", font=(plat.UI_FONT, 12, "bold"), foreground="#185FA5")
+        txt.tag_configure("correct", foreground="#0F6E56", font=(plat.UI_FONT, 13, "bold"))
+        txt.tag_configure("opt", font=(plat.UI_FONT, 13))
         txt.configure(state="disabled")
 
     def export(self, fmt: str):
@@ -3326,12 +3330,8 @@ class QuestionDialog:
 
 
 def subprocess_open(path: str):
-    """用系统默认方式打开文件/目录（Mac: open）。"""
-    import subprocess
-    try:
-        subprocess.run(["open", path], check=False)
-    except Exception:
-        pass
+    """用系统默认方式打开文件/目录（Mac: open，Windows: startfile，Linux: xdg-open）。"""
+    plat.open_path(path)
 
 
 class BankPage:
@@ -3439,12 +3439,12 @@ class BankPage:
         ttk.Label(parent, text="题目预览（双击列表项查看完整题目）",
                   style="Head.TLabel").grid(row=3, column=0, sticky="w", pady=(8, 3))
         self.preview = scrolledtext.ScrolledText(
-            parent, wrap="word", height=8, font=("", 12), background=LIGHT_PANEL,
+            parent, wrap="word", height=8, font=(plat.UI_FONT, 12), background=LIGHT_PANEL,
             foreground=LIGHT_TEXT, insertbackground=LIGHT_TEXT, padx=10, pady=8)
         self.preview.grid(row=4, column=0, sticky="nsew", columnspan=2)
         self.preview.configure(state="disabled")
-        self.preview.tag_configure("title", font=("", 13, "bold"))
-        self.preview.tag_configure("label", font=("", 11, "bold"),
+        self.preview.tag_configure("title", font=(plat.UI_FONT, 13, "bold"))
+        self.preview.tag_configure("label", font=(plat.UI_FONT, 11, "bold"),
                                    foreground="#185FA5")
 
         # 第四行：工具栏
@@ -3781,7 +3781,7 @@ class BankPage:
         box = tk.Frame(win, background=LIGHT_BG)
         box.pack(fill="both", expand=True, padx=14)
         lb = tk.Listbox(box, height=min(12, max(4, len(entries))), width=54,
-                        font=("", 12), activestyle="none",
+                        font=(plat.UI_FONT, 12), activestyle="none",
                         background=LIGHT_PANEL, foreground=LIGHT_TEXT,
                         disabledforeground="#9A9AA0",
                         selectbackground="#2F6FEB", selectforeground="#FFFFFF",
@@ -3954,7 +3954,7 @@ class BankPage:
     def delete_selected(self):
         sel = list(self.tree.selection())
         if not sel:
-            messagebox.showinfo("提示", "请先在列表里选择要删除的题目（可按住 Command 多选）。")
+            messagebox.showinfo("提示", f"请先在列表里选择要删除的题目（可按住 {plat.MOD_KEY} 多选）。")
             return
         bank_name = api_bank.BANK_LABELS[self.mode]
         if not messagebox.askyesno(
@@ -4014,7 +4014,18 @@ class BankPage:
 
 
 def main():
+    if "--self-test" in sys.argv[1:]:
+        import self_test
+        sys.exit(self_test.run())
+    plat.setup_process()                     # Windows：声明 DPI 感知
     root = tk.Tk()
+    plat.configure_fonts(root)               # Windows：统一微软雅黑 UI
+    try:                                     # 窗口/任务栏图标（Windows 尤其需要）
+        icon = tk.PhotoImage(file=os.path.join(store.PROJECT_ROOT, "assets", "logo.png"))
+        root.iconphoto(True, icon)
+        root._icon = icon                    # 防止被垃圾回收
+    except Exception:  # noqa: BLE001
+        pass
     app = App(root)
     root.mainloop()
 

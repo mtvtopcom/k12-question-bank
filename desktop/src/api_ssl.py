@@ -12,6 +12,9 @@ python.org 的 macOS 安装包默认不安装 CA 证书（需要手动运行
 缓存到数据目录（默认 7 天），后续请求都用它。只是补齐本机缺失的信任锚，**不降低校验强度**。
 
 如果仍然失败，通常是公司代理在替换证书：把代理的根证书装进钥匙串并设为「始终信任」即可。
+
+Windows 上 Python 的 ``ssl`` 直接读系统证书库（Internet 选项 → 内容 → 证书），
+通常无需本模块介入；只有证书库为空时才走同一套兜底逻辑。
 """
 from __future__ import annotations
 
@@ -130,6 +133,8 @@ def prepare(cache_path: str) -> Tuple[ssl.SSLContext, str]:
 
     pem, count = collect()
     if count < MIN_CERTS:
+        if os.name == "nt":
+            return default, "未能读取 Windows 系统证书库（检查系统时间与代理设置）"
         return default, "本机没有可用的根证书"
     try:
         folder = os.path.dirname(cache_path)
@@ -157,6 +162,15 @@ def prepare(cache_path: str) -> Tuple[ssl.SSLContext, str]:
 def hint(reason: str = "") -> str:
     """按 OpenSSL 的报错细分给建议，别把「对方自签名」说成「本机缺证书」。"""
     text = (reason or "").lower()
+    if os.name == "nt":
+        if "unable to get local issuer" in text or "unable to verify the first" in text \
+                or "unable to get issuer" in text:
+            return ("Windows 的 Python 使用系统证书库，没能找到信任锚：先检查系统时间与代理设置；"
+                    "公司代理替换证书时，把代理根证书导入「Internet 选项 → 内容 → 证书 → 受信任的根证书颁发机构」")
+        if "self signed" in text or "self-signed" in text:
+            return ("对方证书是自签名的：常见于本地/内网服务，或公司代理替换了证书。"
+                    "公司代理请把代理根证书导入「受信任的根证书颁发机构」；自建测试服务请换成受信任证书")
+        return "HTTPS 证书校验没通过：检查系统时间、代理设置与受信任根证书（Internet 选项 → 内容 → 证书）"
     if "self signed" in text or "self-signed" in text:
         return ("对方证书是自签名的：常见于本地/内网服务，或公司代理替换了证书。"
                 "若是公司代理，请把代理根证书装进「钥匙串访问」并设为「始终信任」；"

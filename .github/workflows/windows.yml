@@ -1,0 +1,74 @@
+name: cross-platform-build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 检查 Python 与 Tk
+        run: |
+          python --version
+          python -c "import tkinter; print('Tk', tkinter.TkVersion)"
+
+      - name: 自检（真实 Tk 启动 + 首启动导入 + 导入导出）
+        run: python desktop/src/app.py --self-test
+
+      - name: 打 Windows 免安装 zip
+        run: python desktop/build_win.py
+
+      - name: 解压后再次自检（校验打包完整性）
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem output/K12-Question-Bank-*-windows.zip | Select-Object -First 1
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Expand-Archive -Path $zip.FullName -DestinationPath dist -Force
+          python dist/K12QuestionBank-windows/desktop/src/app.py --self-test
+
+      - name: 上传 Windows 包（Artifact）
+        uses: actions/upload-artifact@v4
+        with:
+          name: K12-Question-Bank-windows
+          path: output/K12-Question-Bank-*-windows.zip
+          if-no-files-found: error
+
+      - name: 打 tag 时挂到 Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $asset = (Get-ChildItem output/K12-Question-Bank-*-windows.zip | Select-Object -First 1).FullName
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag $asset --title "$tag" --generate-notes
+          } else {
+            gh release upload $tag $asset --clobber
+          }
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 自检（macOS 回归）
+        run: python desktop/src/app.py --self-test
