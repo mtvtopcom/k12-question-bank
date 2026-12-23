@@ -4,11 +4,11 @@
 
 # K12 题库工厂 · 13 万道 K12 选择题题库（小学 / 初中 · 语文 / 数学 / 英语）
 
-> **关键词**：K12 题库 · 小学题库 · 初中题库 · 语文选择题 · 数学选择题 · 英语选择题 · 免费题库下载 · 课标同步题库 · AI 出题软件 · 知识点地图 · macOS 题库工具 · 开源题库
+> **关键词**：K12 题库 · 小学题库 · 初中题库 · 语文选择题 · 数学选择题 · 英语选择题 · 免费题库下载 · 课标同步题库 · AI 出题软件 · 知识点地图 · macOS / Windows 题库软件 · 开源题库
 
-> **一句话**：这是一个开源的 K12 选择题题库项目——**已经生成并入库 130,591 道带答案与解析的单选题**（小学 + 初中 × 语文 / 数学 / 英语，覆盖 1,117 个课标知识点），同时提供一套 macOS 桌面软件，用来浏览知识点、用你自己的大模型 API Key 继续出题、导入导出与组卷。
+> **一句话**：这是一个开源的 K12 选择题题库项目——**已经生成并入库 130,591 道带答案与解析的单选题**（小学 + 初中 × 语文 / 数学 / 英语，覆盖 1,117 个课标知识点），同时提供一套 **macOS / Windows 桌面软件**，用来浏览知识点、用你自己的大模型 API Key 继续出题、导入导出与组卷。
 
-**English**: An open-source Chinese K12 multiple-choice question bank — **130,591 questions with answers and explanations** for grades 1–9 (Chinese, Math, English), built on a 1,225-point curriculum knowledge map, plus a macOS desktop app for AI-assisted question generation, import/export and paper assembly.
+**English**: An open-source Chinese K12 multiple-choice question bank — **130,591 questions with answers and explanations** for grades 1–9 (Chinese, Math, English), built on a 1,225-point curriculum knowledge map, plus a cross-platform desktop app (macOS & Windows) for AI-assisted question generation, import/export and paper assembly.
 
 ![题量](https://img.shields.io/badge/%E9%A2%98%E5%BA%93-130%2C591%20%E9%81%93-brightgreen)
 ![知识点](https://img.shields.io/badge/%E7%9F%A5%E8%AF%86%E7%82%B9-1%2C225%20%C2%B7%2063%20%E5%86%8C-blue)
@@ -16,13 +16,13 @@
 ![Release](https://img.shields.io/github/v/release/mtvtopcom/k12-question-bank?label=release&color=blue)
 ![License](https://img.shields.io/badge/%E4%BB%A3%E7%A0%81-MIT-green)
 ![题库许可](https://img.shields.io/badge/%E9%A2%98%E5%BA%93-CC%20BY%204.0-lightgrey)
-![平台](https://img.shields.io/badge/macOS-%E6%A1%8C%E9%9D%A2%E5%BA%94%E7%94%A8-black)
+![平台](https://img.shields.io/badge/macOS%20%2B%20Windows-%E6%A1%8C%E9%9D%A2%E5%BA%94%E7%94%A8-black)
 
 ## 目录
 
 - [题库现状：130,591 道题已生成并入库](#题库现状130591-道题已生成并入库)
 - [题库怎么下载、怎么用](#题库怎么下载怎么用)
-- [软件功能（v1.14.0）](#软件功能v1140)
+- [软件功能（v1.15.0）](#软件功能v1150)
 - [快速开始](#快速开始)
 - [题库格式与字段](#题库格式与字段)
 - [知识点地图](#知识点地图)
@@ -132,9 +132,9 @@
 
 - 题目由大模型生成、部分经教师复核，虽经去重与格式校验，仍建议按本校教学要求复核后使用
 
-## 软件功能（v1.14.0）
+## 软件功能（v1.15.0）
 
-原生 macOS 桌面应用（Python 标准库 + 系统 Tcl/Tk，**零第三方依赖、无需 Xcode**），五个一级标签页，从知识点到题库一条链路：
+原生桌面应用，**macOS 与 Windows 共用同一套代码**（Python 标准库 + 系统 Tcl/Tk，**零第三方依赖、无需 Xcode**），五个一级标签页，从知识点到题库一条链路：
 
 | 能力 | 说明 |
 | --- | --- |
@@ -145,6 +145,7 @@
 | 多格式互通 | 导入 JSON / JSONL / JSON(.gz) / CSV / TSV / TXT / Excel；导出 JSON / TXT / CSV / TSV / XLSX |
 | 排重与冲突 | 按「题干 + 选项」内容指纹排重，答案冲突单独报数，重复导入 0 新增 |
 | 断点与并发 | 暂停 / 停止立即生效，重开自动校正为「已暂停」；4—16 路并发，限流自动降速 |
+| 跨平台 | macOS（`.app`）与 Windows（免安装 zip，双击 `.bat` 启动）；字体、DPI、文件打开方式按系统自动适配 |
 
 ### 模块一 · 知识点管理
 
@@ -191,7 +192,12 @@
 
 ### 方式一：下载即用（推荐给老师与家长）
 
-到 [Releases](https://github.com/mtvtopcom/k12-question-bank/releases/latest) 下载 `K12-Question-Bank-v1.14.0-macos.zip`，解压后双击 `K12 题库工厂.app`。首次打开若提示「未验证的开发者」，右键 → 打开即可。**安装包已内置 13 万道题，打开即用，不需要配置 API Key**。
+到 [Releases](https://github.com/mtvtopcom/k12-question-bank/releases/latest) 按系统下载：
+
+- **macOS**：`K12-Question-Bank-v1.15.0-macos.zip`，解压后双击 `K12 题库工厂.app`。首次打开若提示「未验证的开发者」，右键 → 打开即可。
+- **Windows**：`K12-Question-Bank-v1.15.0-windows.zip`，解压后双击 `K12QuestionBank.bat`。需要先装 [python.org](https://www.python.org/downloads/windows/) 的 Python 3.9+（默认自带 tkinter，安装时勾选 Add to PATH）；无需管理员权限，数据放在 `%APPDATA%\K12题库工厂\`。
+
+**安装包已内置 13 万道题，打开即用，不需要配置 API Key**。
 
 ### 方式二：从源码运行
 
@@ -199,11 +205,18 @@
 git clone https://github.com/mtvtopcom/k12-question-bank.git
 cd k12-question-bank
 
+# macOS
 python3 desktop/build_app.py      # 生成 desktop/K12 题库工厂.app
 open "desktop/K12 题库工厂.app"   # 或直接 python3 desktop/src/app.py
+
+# Windows（在 cmd / PowerShell 里）
+python desktop\build_win.py      # 生成 output\K12-Question-Bank-v*-windows.zip
+python desktop\src\app.py       # 或直接运行源码
 ```
 
-> 需要带 tkinter 的 Python 3：推荐 python.org 官方安装包，或 `brew install python-tk`；系统自带 `/usr/bin/python3` 可能不含 tkinter。
+> 需要带 tkinter 的 Python 3：推荐 python.org 官方安装包；macOS 也可 `brew install python-tk`（系统自带 `/usr/bin/python3` 可能不含 tkinter）。
+>
+> 没有 Windows 机器也能验证：GitHub Actions 的 `windows-latest` 每次推送都会跑 `python desktop/src/app.py --self-test`（真实 Tk 启动 + 首启动导入 130,591 题 + 导入导出 + 刷新题库页），并在解压打包产物后再跑一遍。
 
 ### 方式三：只用数据，不用界面
 
@@ -321,11 +334,14 @@ k12-question-bank/
 │   └── tools/                   # build_volumes / validate / merge / progress
 ├── scripts/                     # run_from_map / run_full / verify
 ├── docs/                        # 输出格式说明、JSON Schema、样例
-├── desktop/                     # macOS 管理台
+├── .github/workflows/           # CI：windows-latest + macos-latest 自检、打 Windows zip、tag 自动挂 Release
+├── desktop/                     # 桌面管理台（macOS / Windows 同一套源码）
 │   ├── src/                     # app.py / store.py / prompt.py / bank_import.py / seed_bank.py
-│   ├── seed/                    # 内置样题库（gzip 约 19MB，随 .app 分发）
+│   │                            # plat.py（平台差异）/ self_test.py（--self-test 自检）
+│   ├── seed/                    # 内置样题库（gzip 约 19MB，随安装包分发）
 │   ├── original/                # 63 册 / 1,225 点出厂快照
-│   └── build_app.py             # 生成 .app
+│   ├── build_app.py             # macOS：生成 .app
+│   └── build_win.py             # Windows：生成免安装 zip（bat 启动器 + README.txt）
 ├── data/                        # 运行时数据（.db 已 gitignore）
 └── output/                      # 本地导出目录（产物已 gitignore）
 ```
@@ -347,8 +363,8 @@ k12-question-bank/
 **需要 API Key 或联网吗？**
 用内置题库、提示词生成、本地模板引擎都不需要，完全离线。只有「大模型 API 生成」需要你自己的 Key 并联网，Key 只存本机（权限 600）。
 
-**Windows / Linux 能用吗？**
-数据与生成管道（Python 3.9+）跨平台；桌面界面基于 Tk，理论可运行，目前只在 macOS 做过完整验证。
+**Windows 能用吗？**
+能，v1.15.0 起正式支持 Windows 10/11。下载 `K12-Question-Bank-v1.15.0-windows.zip` 免安装包，装好 python.org 的 Python 3.9+ 后双击 `K12QuestionBank.bat` 即可；首次启动同样自动导入 130,591 题，数据在 `%APPDATA%\K12题库工厂\`。Windows 版由 GitHub Actions 的 `windows-latest` 每次提交自动跑完整自检（真实 Tk 界面启动 + 导入导出 + 刷新题库页），命令行为 `python desktop\src\app.py --self-test`。Linux 未打包，源码（Python 3.9+ 与 Tk）理论可运行但未验证。
 
 **想继续扩题到 30 万、50 万，怎么加速？**
 先减 token 再加并发：① 用精简提示词（默认已开）；② 「同时生成」从 4 调到 8—16；③ 多 Key 轮换；④ 关掉深度思考（默认已开）。按每题 250 token、100 token/秒估算，10 万题 16 路约 4—5 小时。
@@ -390,6 +406,7 @@ v1.4.3 起等待时显示「已等待 N 秒」，重试写明第几次与间隔�
 - [x] v1.13.0：API 任务题库、全部题库升为一级标签页（知识点管理 / 选择知识点生成内容 / 大模型API生成 / API 任务题库 / 全部题库）；全部题库的「从 API 题库合并…」可先选全部任务或某个具体任务；导出改为 JSON / TXT / CSV / TSV / Excel `.xlsx`（去掉 JSONL），导出的学科年级难度写中文；导入兼容本软件导出的文件，缺学科年级时按册 / 知识点回查知识地图补齐，`.xls` 支持 HTML / XML 表格
 - [x] v1.13.1：修复「从 API 题库合并」弹框跟随 macOS 深色模式整块变黑的问题——弹框列表显式用白底深字，并把整个 App 的 AppKit 外观固定为 Aqua，系统提示框、下拉菜单、窗口标题栏也一并保持白天外观
 - [x] v1.14.0：题库累计 **130,591 题**入库（10 万题目标达成）；按学段学科拆成 6 份 gzip JSON（`.json.gz`）公开到 `题库/`，整目录 18.4MB（未压缩约 124MB），附 manifest、每类前 30 题预览与署名说明（CC BY 4.0）；安装包内置同批样题，新装首启动自动导入「全部题库」，并新增「工具 → 导入内置样题库…」按 ID + 内容排重补题；导入支持 `.json.gz`
+- [x] v1.15.0：正式支持 Windows 10/11（免安装 zip + `K12QuestionBank.bat`，与 macOS 同一套源码）；平台差异集中到 `plat.py`（微软雅黑 UI / Consolas 字体、DPI 感知、`os.startfile`、Ctrl 文案、Windows 证书提示）；新增 `--self-test` 全链路自检与 GitHub Actions `windows-latest` / `macos-latest` 双平台 CI，打 tag 自动把 Windows 包挂到 Release
 - [x] 内容感知型模板生成器 v1.2.1（考知识内容而非知识点档案，全库约 1.1 万题容量）
 - [x] 桌面端集成本地出题：单点 / 批量生成、题目预览、JSONL / CSV 导出
 - [ ] 全库质量报告（题量已于 v1.14.0 达到 130,591 题，质量报告待补）

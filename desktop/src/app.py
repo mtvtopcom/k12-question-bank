@@ -29,7 +29,7 @@ import seed_bank  # noqa: E402
 import plat  # noqa: E402
 
 APP_TITLE = "K12 题库工厂"
-VERSION = "1.14.0"
+VERSION = "1.15.0"
 
 # 难度 1-4 的文字描述（界面统一显示，不再写「难度1」）
 DIFFICULTY_LABEL = {1: "容易", 2: "中等", 3: "较难", 4: "难"}
