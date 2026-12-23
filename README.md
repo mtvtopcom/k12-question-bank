@@ -20,9 +20,11 @@
 
 ## 目录
 
+- [界面截图](#界面截图)
 - [题库现状：130,591 道题已生成并入库](#题库现状130591-道题已生成并入库)
 - [题库怎么下载、怎么用](#题库怎么下载怎么用)
 - [软件功能（v1.15.0）](#软件功能v1150)
+- [Windows 版发布说明（v1.15.0）](#windows-版发布说明v1150)
 - [快速开始](#快速开始)
 - [题库格式与字段](#题库格式与字段)
 - [知识点地图](#知识点地图)
@@ -31,6 +33,34 @@
 - [常见问题 FAQ](#常见问题-faq)
 - [路线图](#路线图)
 - [许可、引用与致谢](#许可引用与致谢)
+
+## 界面截图
+
+<p align="center">
+  <img src="assets/screenshots/04-question-bank.png" alt="K12 题库工厂「全部题库」界面：内置 130,591 道小学初中语文数学英语单选题，可按学段学科年级难度筛选并预览答案与解析" width="860">
+</p>
+
+**① 全部题库**：打开软件就能看到内置的 130,591 道题，按学段 / 学科 / 年级 / 难度筛选；选中任意一行，下方立即显示完整题干、选项、答案与解析。
+
+<p align="center">
+  <img src="assets/screenshots/01-knowledge-map.png" alt="K12 题库工厂「知识点管理」界面：63 册 1,225 个课标知识点，按学段学科年级分册浏览与编辑" width="860">
+</p>
+
+**② 知识点管理**：63 册 / 1,225 个知识点按 学段 → 学科 → 年级 → 册 组织，支持搜索、增删改、撤销与一键恢复出厂配置。
+
+<p align="center">
+  <img src="assets/screenshots/02-prompt-generator.png" alt="K12 题库工厂「选择知识点生成内容」界面：勾选 6 个小学语文数学英语知识点，按难度配比生成大模型出题提示词" width="860">
+</p>
+
+**③ 选择知识点生成内容**：勾选多个知识点、设定每点题数与难度配比，一键生成带年级红线、难度分布与输出格式的大模型出题提示词，可直接复制给 DeepSeek / 元宝 / ChatGPT。
+
+<p align="center">
+  <img src="assets/screenshots/03-api-generate.png" alt="K12 题库工厂「大模型API生成」界面：显示已选 6 个知识点、每点 5 题、预计 30 题的生成摘要与年级学科明细" width="860">
+</p>
+
+**④ 大模型 API 生成**：选择协议与模型、填入自己的 API Key 即可批量出题入库；顶部摘要实时显示已选知识点、每点题数、预计题量以及按「年级 + 学科」拆分的明细。
+
+> 以上截图为 **macOS 版**实际运行画面（v1.15.0）。Windows 版与 macOS 版是同一套代码与界面，仅系统字体（微软雅黑 UI / Consolas）、标题栏样式与多选快捷键提示（Command / Ctrl）不同；Windows 版同样内置 130,591 道题，首次启动自动导入。
 
 ## 题库现状：130,591 道题已生成并入库
 
@@ -188,6 +218,41 @@
 - **浏览 / 导出**：最新在前，筛选即时生效（60k 题不卡）；导出 JSON / TXT / CSV / TSV / XLSX，文件名带库名与日期
 - **安全**：删除所选、清空题库前自动备份到 `backups/`
 
+## Windows 版发布说明（v1.15.0）
+
+从 v1.15.0 起，K12 题库工厂**正式支持 Windows 10 / 11**，与 macOS 版共用同一套源码，五个标签页与全部功能一致。Windows 版以**免安装 zip** 形式发布（不提供 exe 安装器）。
+
+| 项目 | 说明 |
+| --- | --- |
+| 下载文件 | `K12-Question-Bank-v1.15.0-windows.zip`（约 21.5 MB，见 [Releases](https://github.com/mtvtopcom/k12-question-bank/releases/latest)） |
+| 运行环境 | Windows 10 / 11（64 位）；需先安装 [python.org](https://www.python.org/downloads/windows/) 的 **Python 3.9+**（官方安装包自带 tkinter，安装时勾选 *Add python.exe to PATH*） |
+| 启动方式 | 解压到任意目录（路径可含中文）→ 双击 `K12QuestionBank.bat`（自动调用 `pythonw` / `pyw`，不弹黑框；找不到 Python 时给出安装提示并暂停，不会闪退） |
+| 安装行为 | 免安装、不写注册表、不需要管理员权限；卸载 = 删除解压目录 |
+| 用户数据 | `%APPDATA%\K12题库工厂\`（全部题库 `all_questions.jsonl`、配置 `config.json`、备份 `backups/`、任务 `tasks/`） |
+| 内置题库 | 与 macOS 版相同的 130,591 道题；首次启动且「全部题库」为空时自动导入（约 1–2 秒，只执行一次），之后可用「工具 → 导入内置样题库…」按需补题 |
+| 离线可用 | 内置题库、提示词生成、导入导出、本地模板引擎全部离线；仅「大模型 API 生成」需要联网并使用自己的 Key |
+| 界面差异 | Windows 下字体为微软雅黑 UI / Consolas，多选修饰键为 Ctrl，启动时声明 DPI 感知（高分屏不模糊），打开目录改用 `os.startfile`，证书错误提示改为 Windows 证书管理器路径 |
+
+### 在 Windows 上自检
+
+```bat
+python desktop\src\app.py --self-test
+```
+
+输出 `SELF-TEST OK (17/17)` 即表示：Tk 界面可真实启动 → 内置题库 130,591 题导入成功 → 有题库后不再重复导入 → 中文表头 `.json.gz` 导入与排重 → 五种格式导出 → 关键词筛选 → 「全部题库」页刷新显示 130,592 题，全部通过。
+
+### 没有 Windows 机器，怎么验证与发版
+
+- 仓库自带 GitHub Actions 工作流 [`.github/workflows/windows.yml`](.github/workflows/windows.yml)：每次推送在 `windows-latest` 上跑自检 → 打 Windows zip → **解压产物后再跑一遍自检**；`macos-latest` 同步跑回归
+- 打 `v*` 标签时自动把 Windows zip 上传到对应 Release，无需本地 Windows 环境
+- v1.15.0 发布记录：Windows 任务 50 秒全绿（自检 17/17，解压后 17/17）；macOS 17/17
+- 尚未做的：Windows 界面的人工目视验收（排版细节、文件对话框样式）。遇到显示问题欢迎带截图或 `crash.log` 提 Issue
+
+### 已知限制
+
+- 需要用户自备 Python 3.9+（当前不提供独立 `.exe` 包）；未做代码签名，Windows SmartScreen 可能提示「更多信息 → 仍要运行」
+- Linux 版未打包；源码（Python 3.9+ 与 Tk）理论可运行，但未验证
+
 ## 快速开始
 
 ### 方式一：下载即用（推荐给老师与家长）
@@ -195,7 +260,7 @@
 到 [Releases](https://github.com/mtvtopcom/k12-question-bank/releases/latest) 按系统下载：
 
 - **macOS**：`K12-Question-Bank-v1.15.0-macos.zip`，解压后双击 `K12 题库工厂.app`。首次打开若提示「未验证的开发者」，右键 → 打开即可。
-- **Windows**：`K12-Question-Bank-v1.15.0-windows.zip`，解压后双击 `K12QuestionBank.bat`。需要先装 [python.org](https://www.python.org/downloads/windows/) 的 Python 3.9+（默认自带 tkinter，安装时勾选 Add to PATH）；无需管理员权限，数据放在 `%APPDATA%\K12题库工厂\`。
+- **Windows**：`K12-Question-Bank-v1.15.0-windows.zip`，解压后双击 `K12QuestionBank.bat`。需要先装 [python.org](https://www.python.org/downloads/windows/) 的 Python 3.9+（默认自带 tkinter，安装时勾选 Add to PATH）；无需管理员权限，数据放在 `%APPDATA%\K12题库工厂\`。详见 [Windows 版发布说明](#windows-版发布说明v1150)。
 
 **安装包已内置 13 万道题，打开即用，不需要配置 API Key**。
 
