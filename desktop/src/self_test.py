@@ -28,6 +28,12 @@ import tkinter as tk
 
 
 def run() -> int:
+    # Windows 控制台默认 cp1252/cp936，直接 print 中文会抛 UnicodeEncodeError
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:  # noqa: BLE001
+            pass
     # 数据目录必须在调用任何 api_config 之前指到临时目录（隔离本机真实题库）
     tmp = tempfile.mkdtemp(prefix="k12-selftest-")
     os.environ["K12_DATA_DIR"] = tmp

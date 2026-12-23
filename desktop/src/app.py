@@ -142,7 +142,8 @@ class HelpDot(tk.Label):
     def __init__(self, master, title: str, brief: str, detail: str, **kw):
         super().__init__(master, text="?", width=2, anchor="center",
                          font=(plat.UI_FONT, 11, "bold"), foreground="#2F6FEB",
-                         background=LIGHT_BG, cursor="pointinghand", **kw)
+                         background=LIGHT_BG,
+                         cursor=("pointinghand" if plat.IS_MAC else "hand2"), **kw)
         self._title, self._brief, self._detail = title, brief, detail
         self._tip = None
         self._timer = None
