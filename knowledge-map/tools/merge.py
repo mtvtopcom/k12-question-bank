@@ -45,7 +45,7 @@ def kp_to_topic(vol: dict, kp: dict) -> dict:
     return {
         "topic_id": kp["id"],
         "grade": grade,
-        "subject_cn": {"chinese": "语文", "math": "数学", "english": "英语"}.get(vol["subject"], vol["subject"]),
+        "subject_cn": {"chinese": "语文", "math": "数学", "english": "英语", "geography": "地理", "history": "历史", "biology": "生物", "physics": "物理", "chemistry": "化学"}.get(vol["subject"], vol["subject"]),
         "subject": vol["subject"],
         "topic": kp["name"],
         "chapter": kp.get("unit", ""),

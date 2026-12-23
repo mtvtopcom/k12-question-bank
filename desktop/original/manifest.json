@@ -1,8 +1,8 @@
 {
-  "version": "1.4.0",
-  "created_at": "2026-11-24T18:02:57",
-  "volumes": 63,
-  "points": 1225,
-  "sha256": "041844c886d247f1b54fadccc8119bf472528b32b0794c15e3728cc76a8dadb5",
+  "version": "1.16.0",
+  "created_at": "2026-12-23T19:41:42",
+  "volumes": 82,
+  "points": 1693,
+  "sha256": "4549a5022ec72fe828a0358868e30f40f34af848c859eebc2adf79854b5a2475",
   "archive": "library.json.gz"
 }

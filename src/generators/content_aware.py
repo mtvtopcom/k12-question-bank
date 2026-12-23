@@ -74,6 +74,61 @@ TEMPLATES: Dict[str, List[str]] = {
 }
 
 
+# 初中地理/历史/生物/物理/化学：知识点是事实性、概念性内容，题干用「说法/表述/误区」
+# 而不是「做法」，否则历史年代、生物结构等题读起来不通顺。
+KNOWLEDGE_SUBJECTS = ("geography", "history", "biology", "physics", "chemistry")
+
+STATEMENT_TEMPLATES: Dict[str, List[str]] = {
+    # 不嵌入长 objective，避免题干高度相似被去重门禁误杀
+    "fact_choice": [
+        "关于「{topic}」，下列说法正确的是？",
+        "下列关于「{topic}」的表述，正确的是？",
+        "学习「{topic}」时，下列理解正确的是？",
+        "下列对「{topic}」的叙述，哪一项正确？",
+        "关于「{topic}」的知识，下列结论正确的是？",
+        "对「{topic}」的相关内容，下列说法正确的是？",
+        "下列哪一项符合「{topic}」的知识要点？",
+        "下列关于「{topic}」的说法，哪一项是正确的？",
+    ],
+    "mistake_spot": [
+        "关于「{topic}」，下列哪一项属于常见误区？",
+        "学习「{topic}」时，下列哪种理解容易出错？",
+        "下列关于「{topic}」的表述，哪一项不正确？",
+        "对「{topic}」，下列哪一说法存在偏差？",
+        "学习「{topic}」时，下列哪一项是需要纠正的误区？",
+        "下列关于「{topic}」的认识，哪一项有误？",
+        "关于「{topic}」，下列哪种说法是不准确的？",
+        "下列对「{topic}」的理解，哪一项是错误的？",
+    ],
+}
+
+# 新五科概念里的可挖空术语：引号词（“…”《…》「…」）+ 科学公式/化学方程式
+_FORMULA_RE = re.compile(
+    r"(?<![A-Za-z0-9])[A-Za-z0-9][^\s，。；、）]{0,24}=[^\s，。；、）]{1,44}")
+
+
+def extract_terms(text: str, subject: str = "") -> List[Tuple[str, str]]:
+    """抽取可挖空的术语，返回 [(kind, term)]；旧三科只认「」保持原行为。"""
+    out: List[Tuple[str, str]] = []
+
+    def add(kind: str, term: str) -> None:
+        term = (term or "").strip()
+        if 2 <= len(term) <= 28 and (kind, term) not in out:
+            out.append((kind, term))
+
+    for t in re.findall(r"「([^」]{2,24})」", text or ""):
+        add("quote", t)
+    if subject in KNOWLEDGE_SUBJECTS:
+        for t in re.findall(r"“([^”]{2,24})”", text or ""):
+            if not re.search(r"[，。；：、]", t):
+                add("quote", t)
+        for t in re.findall(r"《([^》]{2,24})》", text or ""):
+            add("quote", t)
+        for t in _FORMULA_RE.findall(text or ""):
+            add("formula", t)
+    return out
+
+
 def _rng_for(*parts) -> random.Random:
     key = "|".join(str(p) for p in parts)
     h = int(hashlib.sha256(key.encode("utf-8")).hexdigest()[:16], 16)
@@ -133,6 +188,7 @@ class ContentAwareGenerator(BaseGenerator):
         self._themes: List[str] = []
         self._terms: List[str] = []
         self._terms_by_subject: Dict[str, List[str]] = {}
+        self._terms_by_kind: Dict[Tuple[str, str], List[str]] = {}
         self._title_by_id: Dict[str, str] = {}
         self._facts_by_subject: Dict[str, List[str]] = {}   # 同学科 concept 事实，做同质干扰项
         self._facts_by_domain: Dict[Tuple[str, str], List[str]] = {}  # (学科, 领域) → 事实，优先同领域内聚
@@ -148,6 +204,7 @@ class ContentAwareGenerator(BaseGenerator):
         obj_by_subj: Dict[str, List[str]] = {}
         domains, themes, terms = [], [], []
         terms_by_subj: Dict[str, List[str]] = {}
+        terms_by_kind: Dict[Tuple[str, str], List[str]] = {}
         facts_by_subj: Dict[str, List[str]] = {}
         facts_by_domain: Dict[Tuple[str, str], List[str]] = {}
         title_by_id: Dict[str, str] = {}
@@ -169,12 +226,15 @@ class ContentAwareGenerator(BaseGenerator):
                 if v and v not in bucket:
                     bucket.append(v)
             concept, _ = split_explanation(t.get("explanation", ""))
-            for term in quoted_terms(concept):
+            for kind, term in extract_terms(concept, subj):
                 if term not in terms:
                     terms.append(term)
                 subj_terms = terms_by_subj.setdefault(subj, [])
                 if term not in subj_terms:
                     subj_terms.append(term)
+                kbucket = terms_by_kind.setdefault((subj, kind), [])
+                if term not in kbucket:
+                    kbucket.append(term)
             for fact in clauses(concept):
                 bucket = facts_by_subj.setdefault(subj, [])
                 if fact not in bucket:
@@ -193,6 +253,7 @@ class ContentAwareGenerator(BaseGenerator):
         self._themes = themes
         self._terms = terms
         self._terms_by_subject = terms_by_subj
+        self._terms_by_kind = terms_by_kind
         self._title_by_id = title_by_id
 
     def _titles(self, topic: Dict[str, Any]) -> List[str]:
@@ -226,7 +287,13 @@ class ContentAwareGenerator(BaseGenerator):
         return out
 
     @staticmethod
-    def _ask(strategy: str, variant: int, **kw) -> str:
+    def _ask(strategy: str, variant: int, subject: str = "", **kw) -> str:
+        if subject in KNOWLEDGE_SUBJECTS and strategy in STATEMENT_TEMPLATES:
+            tpls = STATEMENT_TEMPLATES[strategy]
+            # 新五科：前几轮先把 6 套句式轮换完，再加前缀，避免同模板前缀变体被去重门禁误杀
+            tpl = tpls[variant % len(tpls)]
+            pre = PREFIXES[(variant // len(tpls)) % len(PREFIXES)]
+            return pre + tpl.format(**kw)
         tpls = TEMPLATES[strategy]
         pre = PREFIXES[variant % len(PREFIXES)]
         tpl = tpls[(variant // len(PREFIXES)) % len(tpls)]
@@ -235,12 +302,16 @@ class ContentAwareGenerator(BaseGenerator):
     # ---------- 主入口 ----------
     def generate(self, topic: Dict[str, Any], n: int) -> List[Question]:
         concept, mistakes = split_explanation(topic.get("explanation", ""))
+        subject = topic.get("subject", "")
+        term_items = extract_terms(concept, subject) if concept else []
         ctx = {
             "concept": concept,
             "clauses": clauses(concept),
-            "terms": quoted_terms(concept),
+            "terms": [t for _, t in term_items],
+            "term_items": term_items,
             "mistakes": mistakes,
             "objective": _clip(topic.get("objective", ""), 76),
+            "subject": subject,
         }
         strategies = self._strategies(topic, ctx)
         out: List[Question] = []
@@ -267,7 +338,7 @@ class ContentAwareGenerator(BaseGenerator):
         if ctx["mistakes"]:
             s += ["mistake_spot", "mistake_spot"]
         if ctx["terms"]:
-            s += ["term_cloze", "term_cloze"]
+            s += ["term_cloze"] * (3 if ctx.get("subject") in KNOWLEDGE_SUBJECTS else 2)
         grade = topic.get("grade", "")
         is_kg = any(k in grade for k in ("小班", "中班", "大班", "幼儿园"))
         # 幼儿园数学严格执行「去小学化」：不出竖式/算式，只用内容辨析题。
@@ -287,6 +358,13 @@ class ContentAwareGenerator(BaseGenerator):
         options, answer = self.shuffle_options(stem, correct, dis, rng)
         if len(options) != 4:
             return None
+        q_bloom = bloom or topic.get("bloom", "理解")
+        q_diff = int(topic.get("difficulty", 1) or 1)
+        # 题目难度/认知层级与知识点档案保持单调一致（应用 2-3、分析 3-4、理解 1-3）
+        band = {"记忆": (1, 2), "理解": (1, 3), "应用": (2, 3),
+                "分析": (3, 4), "评价": (3, 4), "创造": (3, 4)}.get(q_bloom)
+        if band:
+            q_diff = max(band[0], min(band[1], q_diff))
         return Question(
             id=make_id(topic["topic_id"], index, self.seed, f"ca_{strategy}"),
             topic_id=topic["topic_id"],
@@ -294,8 +372,8 @@ class ContentAwareGenerator(BaseGenerator):
             subject=topic.get("subject", ""),
             topic=topic.get("topic", ""),
             chapter=topic.get("chapter", ""),
-            difficulty=int(topic.get("difficulty", 1) or 1),
-            bloom=bloom or topic.get("bloom", "理解"),
+            difficulty=q_diff,
+            bloom=q_bloom,
             type="single_choice",
             stem=stem,
             options=options,
@@ -315,16 +393,18 @@ class ContentAwareGenerator(BaseGenerator):
         obj = ctx["objective"]
         if not obj:
             return None
-        stem = self._ask("fact_choice", v, obj=obj, topic=topic.get("topic", ""))
+        stem = self._ask("fact_choice", v, subject=topic.get("subject", ""),
+                         obj=obj, topic=topic.get("topic", ""))
         # 干扰项：本知识点的典型误区 + 同学科其他知识点的要点（内容同质）
         pool = [m for m in ctx["mistakes"] if m != ans]
         pool += self._peer_facts(topic)
         dis = self._sample(pool, (ans,), 3, rng)
         if len(dis) < 3:
             return None
+        word = "正确表述" if topic.get("subject") in KNOWLEDGE_SUBJECTS else "正确做法"
         return self._pack(topic, "fact_choice", stem, ans, dis,
-                          f"“{ans}”是「{topic.get('topic','')}」讲解中的正确做法，"
-                          f"契合学习目标“{obj}”；其余是常见误区或其他内容的做法。",
+                          f"“{ans}”是「{topic.get('topic','')}」讲解中的{word}，"
+                          f"契合学习目标“{obj}”；其余是常见误区或其他知识点内容。",
                           rng, v, bloom="应用")
 
     def _s_mistake_spot(self, topic, ctx, v, rng):
@@ -334,7 +414,8 @@ class ContentAwareGenerator(BaseGenerator):
             return None
         ans = _clip(mistakes[v % len(mistakes)], 80)
         obj = ctx["objective"]
-        stem = self._ask("mistake_spot", v, obj=obj, topic=topic.get("topic", ""))
+        stem = self._ask("mistake_spot", v, subject=topic.get("subject", ""),
+                         obj=obj, topic=topic.get("topic", ""))
         pool = list(ctx["clauses"])
         pool += self._peer_facts(topic)
         dis = self._sample(pool, (ans,), 3, rng)
@@ -342,7 +423,7 @@ class ContentAwareGenerator(BaseGenerator):
             return None
         return self._pack(topic, "mistake_spot", stem, ans, dis,
                           f"“{ans}”是「{topic.get('topic','')}」讲解中明确列出的常见误区；"
-                          f"其余为符合要求或有价值的做法。",
+                          f"其余为符合知识要点的表述。",
                           rng, v, bloom="分析")
 
     def _s_term_cloze(self, topic, ctx, v, rng):
@@ -350,6 +431,8 @@ class ContentAwareGenerator(BaseGenerator):
         local = ctx["terms"]
         if not local:
             return None
+        if ctx.get("subject") in KNOWLEDGE_SUBJECTS:
+            return self._s_term_cloze_knowledge(topic, ctx, v, rng)
         ans = local[v % len(local)]
         # 找到含该术语的原句作为锚点（保证题干本身携带内容语境）
         anchor = ""
@@ -368,6 +451,34 @@ class ContentAwareGenerator(BaseGenerator):
         return self._pack(topic, "term_cloze", stem, ans, dis,
                           f"「{ans}」是「{topic.get('topic','')}」概念讲解中的关键术语；"
                           f"其余术语属于同学科其他知识点。",
+                          rng, v, bloom="理解")
+
+    def _s_term_cloze_knowledge(self, topic, ctx, v, rng):
+        """新五科术语/公式填空：挖掉原句中的引号词或科学公式，同科同类术语做干扰项。"""
+        items = ctx["term_items"]
+        subj = topic.get("subject", "")
+        kind, ans = items[v % len(items)]
+        anchor = ""
+        for fact in ctx["clauses"]:
+            if ans in fact:
+                anchor = fact.replace(ans, "＿＿", 1)
+                break
+        if not anchor:
+            return None
+        stem = self._ask("term_cloze", v, subject=subj, anchor=_clip(anchor, 60))
+        # 同类优先（公式配公式、引号词配引号词），不足 3 个再扩大到同学科全部术语
+        pool = self._terms_by_kind.get((subj, kind), [])
+        dis = self._sample(pool, (ans,), 3, rng)
+        if len(dis) < 3:
+            extra = self._sample(self._terms_by_subject.get(subj, []),
+                                 (ans,) + tuple(dis), 3 - len(dis), rng)
+            dis += extra
+        if len(dis) < 3:
+            return None
+        label = "公式/化学方程式" if kind == "formula" else "关键术语"
+        return self._pack(topic, "term_cloze", stem, ans, dis,
+                          f"「{ans}」是「{topic.get('topic','')}」中的{label}；"
+                          f"其余选项属于同学科其他知识点。",
                           rng, v, bloom="理解")
 
     def _s_math_numeric(self, topic, ctx, v, rng):

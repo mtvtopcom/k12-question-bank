@@ -125,6 +125,10 @@ def get_valid_themes(standards: dict, school_stage: str, subject: str) -> set:
     """
     if school_stage == "S0":  # 幼儿园：theme 用《指南》子领域，不按学科课标校验
         return set()
+    # 地理/历史/生物/物理/化学：课标主题按 domain 分组登记在 themes_by_domain
+    dom = standards["domains"].get(subject, {})
+    if "themes_by_domain" in dom:
+        return {t for ts in dom["themes_by_domain"].values() for t in ts}
     if subject == "math":
         themes = standards["domains"]["math"]["themes_by_stage"]
         return {t for dom in themes.values() for t in dom.get(school_stage, [])}
@@ -244,6 +248,12 @@ def validate_all(expanded: dict, standards: dict, meta: dict, errors: list) -> d
                 errors.append(
                     f"{vid} {kp['id']}: theme={kp['theme']!r} 与学段 {doc['school_stage']} 不符 "
                     f"（合法主题示例 {sorted(valid_themes)[:6]}）"
+                )
+            tbd = standards["domains"].get(doc["subject"], {}).get("themes_by_domain")
+            if tbd and kp["domain"] in tbd and kp["theme"] not in tbd[kp["domain"]]:
+                errors.append(
+                    f"{vid} {kp['id']}: theme={kp['theme']!r} 不属于领域「{kp['domain']}」的合法主题 "
+                    f"{tbd[kp['domain']]}"
                 )
             if kp["bloom"] not in standards["bloom"]:
                 errors.append(f"{vid} {kp['id']}: bloom={kp['bloom']!r} 非法")

@@ -32,7 +32,9 @@ BANK_ALL = "all"
 BANK_LABELS = {BANK_API: "API 任务题库", BANK_ALL: "全部题库"}
 
 # 导出用的中文名：文件给老师看，直接写「数学 / 五年级 / 中等」比代码好认
-SUBJECT_NAMES = {"chinese": "语文", "math": "数学", "english": "英语"}
+SUBJECT_NAMES = {"chinese": "语文", "math": "数学", "english": "英语",
+                  "geography": "地理", "history": "历史", "biology": "生物",
+                  "physics": "物理", "chemistry": "化学"}
 STAGE_NAMES = {"kg": "幼儿园", "primary": "小学", "junior": "初中"}
 GRADE_NAMES = {
     "k1": "小班", "k2": "中班", "k3": "大班",

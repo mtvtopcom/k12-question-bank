@@ -35,14 +35,19 @@ if SRC_ROOT not in sys.path:
 
 BACKUP_ROOT = os.path.join(APP_ROOT, "backups")
 CHANGELOG = os.path.join(APP_ROOT, "changelog.jsonl")
-# 出厂快照：安装包里附带的 63 册 / 1225 个知识点原始配置
+# 出厂快照：安装包里附带的 82 册 / 1693 个知识点原始配置
 ORIGINAL_DIR = os.path.join(APP_ROOT, "original")
 ORIGINAL_ARCHIVE = os.path.join(ORIGINAL_DIR, "library.json.gz")
 ORIGINAL_MANIFEST = os.path.join(ORIGINAL_DIR, "manifest.json")
 
 STAGE_NAMES = {"kg": "幼儿园", "primary": "小学", "junior": "初中"}
-SUBJECT_NAMES = {"chinese": "语文", "math": "数学", "english": "英语"}
-TERM_NAMES = {"s1": "上册", "s2": "下册"}
+SUBJECT_NAMES = {"chinese": "语文", "math": "数学", "english": "英语",
+                 "geography": "地理", "history": "历史", "biology": "生物",
+                 "physics": "物理", "chemistry": "化学"}
+# 学科展示顺序：树形目录/汇总行/排序共用；初中五科排在语数英之后
+SUBJECT_ORDER = {"chinese": 0, "math": 1, "english": 2, "geography": 3,
+                 "history": 4, "biology": 5, "physics": 6, "chemistry": 7}
+TERM_NAMES = {"s1": "上册", "s2": "下册", "full": "全一册"}
 GRADE_ORDER = {"k1": 1, "k2": 2, "k3": 3, "g1": 1, "g2": 2, "g3": 3,
                "g4": 4, "g5": 5, "g6": 6, "g7": 7, "g8": 8, "g9": 9}
 
@@ -90,7 +95,7 @@ def load_all_volumes() -> List[Dict[str, Any]]:
     def key(v):
         return (
             {"kg": 0, "primary": 1, "junior": 2}.get(v["stage"], 9),
-            {"chinese": 0, "math": 1, "english": 2}.get(v["subject"], 9),
+            SUBJECT_ORDER.get(v["subject"], 9),
             GRADE_ORDER.get(v["grade"], 9),
             v["term"],
         )
@@ -116,7 +121,7 @@ def stats() -> Dict[str, Any]:
     total = sum(len(v["knowledge_points"]) for v in vols)
     by_stage: Dict[str, Dict[str, int]] = {}
     for v in vols:
-        cell = by_stage.setdefault(v["stage"], {"chinese": 0, "math": 0, "english": 0})
+        cell = by_stage.setdefault(v["stage"], {})
         cell[v["subject"]] = cell.get(v["subject"], 0) + len(v["knowledge_points"])
     return {
         "volumes": len(vols),
@@ -438,7 +443,7 @@ def _prune_extra(keep: set) -> List[str]:
 
 
 def restore_original() -> Dict[str, Any]:
-    """把知识点库整体恢复为软件出厂配置（63 册 / 1225 个知识点）。
+    """把知识点库整体恢复为软件出厂配置（82 册 / 1693 个知识点）。
 
     先整目录备份当前 volumes，再按快照覆盖，最后清掉快照之外的额外册。
     返回 {volumes, points, removed, backup}。
@@ -570,7 +575,7 @@ def _grade_cn(grade: str, term: str) -> str:
     """g3 + s2 → 三年级下；k1 → 小班。"""
     base = _GRADE_CN.get(grade, grade)
     if grade.startswith("g"):
-        return base + {"s1": "上", "s2": "下"}.get(term, "")
+        return base + {"s1": "上", "s2": "下", "full": "全一册"}.get(term, "")
     return base
 
 
@@ -660,7 +665,8 @@ def question_kind(q: Dict[str, Any]) -> str:
     for key in ("空缺", "填入", "补全", "横线", "关键术语", "＿＿"):
         if key in text:
             return KIND_LABELS["term_cloze"]
-    for key in ("容易出错", "需要避免", "常见误区", "不恰当", "偏离目标", "最应避免"):
+    for key in ("容易出错", "需要避免", "常见误区", "不恰当", "偏离目标", "最应避免",
+                "不正确", "有误", "不准确", "存在偏差", "需要纠正", "错误的是", "属于误区"):
         if key in text:
             return KIND_LABELS["mistake_spot"]
     if any(op in text for op in (" + ", " - ", " × ", "÷", "=", "多少", "?")) and \

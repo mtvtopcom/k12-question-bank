@@ -11,6 +11,11 @@ routing:
     英语: template
     语文: template
     科学: template
+    地理: template
+    历史: template
+    生物: template
+    物理: template
+    化学: template
     default: llm
   # 覆盖规则：命中这些关键词的故事/阅读类题目强制走 LLM
   force_llm_keywords:
@@ -42,6 +47,7 @@ template:
     英语: [vocabulary, grammar]
     语文: [pinyin, idiom, characters]
     科学: [science_basic]
+    # 初中地理/历史/生物/物理/化学走内容感知引擎（content_aware: true），不依赖旧词表
 
 # LLM 引擎（语义类题目）
 llm:

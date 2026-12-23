@@ -2,16 +2,16 @@
   <img src="assets/logo.png" alt="K12 题库工厂：开源 K12 小学初中语文数学英语选择题题库与 AI 出题软件" width="180" />
 </div>
 
-# K12 题库工厂 · 13 万道 K12 选择题题库（小学 / 初中 · 语文 / 数学 / 英语）
+# K12 题库工厂 · 13 万道 K12 选择题题库（小学 / 初中 · 语文 / 数学 / 英语 + 初中地理 / 历史 / 生物 / 物理 / 化学知识点地图）
 
 > **关键词**：K12 题库 · 小学题库 · 初中题库 · 语文选择题 · 数学选择题 · 英语选择题 · 免费题库下载 · 课标同步题库 · AI 出题软件 · 知识点地图 · macOS / Windows 题库软件 · 开源题库
 
-> **一句话**：这是一个开源的 K12 选择题题库项目——**已经生成并入库 130,591 道带答案与解析的单选题**（小学 + 初中 × 语文 / 数学 / 英语，覆盖 1,117 个课标知识点），同时提供一套 **macOS / Windows 桌面软件**，用来浏览知识点、用你自己的大模型 API Key 继续出题、导入导出与组卷。
+> **一句话**：这是一个开源的 K12 选择题题库项目——**已经生成并入库 130,591 道带答案与解析的单选题**（小学 + 初中 × 语文 / 数学 / 英语，覆盖 1,117 个课标知识点），知识点地图已扩展为 **82 册 / 1,693 个知识点**（新增初中地理 / 历史 / 生物 / 物理 / 化学五科，桌面端与出题管道已接入），同时提供一套 **macOS / Windows 桌面软件**，用来浏览知识点、用你自己的大模型 API Key 继续出题、导入导出与组卷。
 
-**English**: An open-source Chinese K12 multiple-choice question bank — **130,591 questions with answers and explanations** for grades 1–9 (Chinese, Math, English), built on a 1,225-point curriculum knowledge map, plus a cross-platform desktop app (macOS & Windows) for AI-assisted question generation, import/export and paper assembly.
+**English**: An open-source Chinese K12 multiple-choice question bank — **130,591 questions with answers and explanations** for grades 1–9 (Chinese, Math, English), built on a 1,693-point curriculum knowledge map (now including junior geography, history, biology, physics and chemistry, wired into both the desktop app and the generation pipeline), plus a cross-platform desktop app (macOS & Windows) for AI-assisted question generation, import/export and paper assembly.
 
 ![题量](https://img.shields.io/badge/%E9%A2%98%E5%BA%93-130%2C591%20%E9%81%93-brightgreen)
-![知识点](https://img.shields.io/badge/%E7%9F%A5%E8%AF%86%E7%82%B9-1%2C225%20%C2%B7%2063%20%E5%86%8C-blue)
+![知识点](https://img.shields.io/badge/%E7%9F%A5%E8%AF%86%E7%82%B9-1%2C693%20%C2%B7%2082%20%E5%86%8C-blue)
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
 ![Release](https://img.shields.io/github/v/release/mtvtopcom/k12-question-bank?label=release&color=blue)
 ![License](https://img.shields.io/badge/%E4%BB%A3%E7%A0%81-MIT-green)
@@ -23,8 +23,8 @@
 - [界面截图](#界面截图)
 - [题库现状：130,591 道题已生成并入库](#题库现状130591-道题已生成并入库)
 - [题库怎么下载、怎么用](#题库怎么下载怎么用)
-- [软件功能（v1.15.0）](#软件功能v1150)
-- [Windows 版发布说明（v1.15.0）](#windows-版发布说明v1150)
+- [软件功能（v1.16.0）](#软件功能v1160)
+- [Windows 版发布说明（v1.16.0）](#windows-版发布说明v1160)
 - [快速开始](#快速开始)
 - [题库格式与字段](#题库格式与字段)
 - [知识点地图](#知识点地图)
@@ -43,10 +43,10 @@
 **① 全部题库**：打开软件就能看到内置的 130,591 道题，按学段 / 学科 / 年级 / 难度筛选；选中任意一行，下方立即显示完整题干、选项、答案与解析。
 
 <p align="center">
-  <img src="assets/screenshots/01-knowledge-map.png" alt="K12 题库工厂「知识点管理」界面：63 册 1,225 个课标知识点，按学段学科年级分册浏览与编辑" width="860">
+  <img src="assets/screenshots/01-knowledge-map.png" alt="K12 题库工厂「知识点管理」界面：82 册 1,693 个课标知识点，按学段学科年级分册浏览与编辑" width="860">
 </p>
 
-**② 知识点管理**：63 册 / 1,225 个知识点按 学段 → 学科 → 年级 → 册 组织，支持搜索、增删改、撤销与一键恢复出厂配置。
+**② 知识点管理**：82 册 / 1,693 个知识点按 学段 → 学科 → 年级 → 册 组织（初中含语文 / 数学 / 英语 / 地理 / 历史 / 生物 / 物理 / 化学），支持搜索、增删改、撤销与一键恢复出厂配置。
 
 <p align="center">
   <img src="assets/screenshots/02-prompt-generator.png" alt="K12 题库工厂「选择知识点生成内容」界面：勾选 6 个小学语文数学英语知识点，按难度配比生成大模型出题提示词" width="860">
@@ -60,7 +60,7 @@
 
 **④ 大模型 API 生成**：选择协议与模型、填入自己的 API Key 即可批量出题入库；顶部摘要实时显示已选知识点、每点题数、预计题量以及按「年级 + 学科」拆分的明细。
 
-> 以上截图为 **macOS 版**实际运行画面（v1.15.0）。Windows 版与 macOS 版是同一套代码与界面，仅系统字体（微软雅黑 UI / Consolas）、标题栏样式与多选快捷键提示（Command / Ctrl）不同；Windows 版同样内置 130,591 道题，首次启动自动导入。
+> 以上截图为 **macOS 版 v1.15.0（语数英 63 册版）**实际运行画面；v1.16.0 已接入初中地理 / 历史 / 生物 / 物理 / 化学五科，知识点库为 **82 册 / 1,693 点**，界面结构相同（截图未重拍，下次发版补拍五科界面）。Windows 版与 macOS 版是同一套代码与界面，仅系统字体（微软雅黑 UI / Consolas）、标题栏样式与多选快捷键提示（Command / Ctrl）不同；Windows 版同样内置 130,591 道题，首次启动自动导入。
 
 ## 题库现状：130,591 道题已生成并入库
 
@@ -72,7 +72,7 @@
 | 学段 | 小学（1—6 年级）、初中（7—9 年级） |
 | 学科 | 语文、数学、英语 |
 | 知识点覆盖 | **1,117 / 1,117（小学 + 初中 100%）** |
-| 教材册次 | 54 册 · 679 个单元 |
+| 教材册次 | 82 册 · 1,693 个知识点（知识点地图；已入库题库覆盖其中 63 册语数英） |
 | 年级学期 | 18 个（一年级上 — 九年级下） |
 | 答案解析完整率 | 100%（130,591 / 130,591） |
 | 四选项完整率 | 100% |
@@ -118,7 +118,7 @@
 
 ### 题库是怎么做到 13 万道的
 
-1. **先有地图**：按 2022 版义务教育课程标准独立梳理 63 册 / 1,225 个知识点，每个点带考核要求、核心概念、易错点、难度、认知层级、前置关系
+1. **先有地图**：按 2022 版义务教育课程标准独立梳理 82 册 / 1,693 个知识点（含 2024 审定新教材五科 19 册），每个点带考核要求、核心概念、易错点、难度、认知层级、前置关系
 2. **再批量出题**：软件按知识点生成「年级红线 + 难度配比 + 严格 JSON」的提示词，直接调用大模型 API 出题；单题只回必要字段，输出约 300 token
 3. **并发生成**：默认 4 路、最高 16 路，实测约 3.4 倍速；按每题 250 token 估算，10 万题 16 路并发约 4—5 小时
 4. **入库即质检**：四选项、答案唯一、解析非空、难度合法、`topic_id` 必须存在；按「题干 + 选项」内容指纹排重，答案冲突单独报告
@@ -162,13 +162,13 @@
 
 - 题目由大模型生成、部分经教师复核，虽经去重与格式校验，仍建议按本校教学要求复核后使用
 
-## 软件功能（v1.15.0）
+## 软件功能（v1.16.0）
 
 原生桌面应用，**macOS 与 Windows 共用同一套代码**（Python 标准库 + 系统 Tcl/Tk，**零第三方依赖、无需 Xcode**），五个一级标签页，从知识点到题库一条链路：
 
 | 能力 | 说明 |
 | --- | --- |
-| 知识点管理 | 按 学段 → 学科 → 年级 → 册 浏览 63 册 / 1,225 点，增删改 + 自动备份 + 撤销 + 一键恢复出厂 |
+| 知识点管理 | 按 学段 → 学科 → 年级 → 册 浏览 82 册 / 1,693 点（初中含地理 / 历史 / 生物 / 物理 / 化学），增删改 + 自动备份 + 撤销 + 一键恢复出厂 |
 | 提示词出题 | 勾选知识点，生成可直接粘贴给 DeepSeek / 元宝 / ChatGPT 的出题指令，含年级红线与难度配比 |
 | API 直连出题 | OpenAI 兼容 / Claude / Gemini 三协议，填自己的 Key 即可批量出题入库 |
 | 两套题库 | 「API 任务题库」按任务管理生成结果，「全部题库」负责导入、合并与内置样题 |
@@ -182,7 +182,7 @@
 - 左侧知识地图按 学段 → 科目 → 年级 → 册 组织，默认收起、逐层展开；中间表格列知识点（含学科、年级），下方单行紧凑展示 12 个字段
 - 关键词全文搜索 + 难度 / 认知层级筛选，点列头排序
 - 新增 / 编辑 / 删除直接写入 `knowledge-map/volumes/`（下游出题实际消费的数据），每次改动自动备份并记入 changelog
-- 「恢复原始配置」一键还原为 63 册 / 1,225 点出厂快照，恢复前整库备份，可撤销
+- 「恢复原始配置」一键还原为 82 册 / 1,693 点出厂快照，恢复前整库备份，可撤销
 
 ### 模块二 · 选择知识点生成内容（提示词）
 
@@ -218,13 +218,13 @@
 - **浏览 / 导出**：最新在前，筛选即时生效（60k 题不卡）；导出 JSON / TXT / CSV / TSV / XLSX，文件名带库名与日期
 - **安全**：删除所选、清空题库前自动备份到 `backups/`
 
-## Windows 版发布说明（v1.15.0）
+## Windows 版发布说明（v1.16.0）
 
 从 v1.15.0 起，K12 题库工厂**正式支持 Windows 10 / 11**，与 macOS 版共用同一套源码，五个标签页与全部功能一致。Windows 版以**免安装 zip** 形式发布（不提供 exe 安装器）。
 
 | 项目 | 说明 |
 | --- | --- |
-| 下载文件 | `K12-Question-Bank-v1.15.0-windows.zip`（约 21.5 MB，见 [Releases](https://github.com/mtvtopcom/k12-question-bank/releases/latest)） |
+| 下载文件 | `K12-Question-Bank-v1.16.0-windows.zip`（约 23.7 MB，见 [Releases](https://github.com/mtvtopcom/k12-question-bank/releases/latest)） |
 | 运行环境 | Windows 10 / 11（64 位）；需先安装 [python.org](https://www.python.org/downloads/windows/) 的 **Python 3.9+**（官方安装包自带 tkinter，安装时勾选 *Add python.exe to PATH*） |
 | 启动方式 | 解压到任意目录（路径可含中文）→ 双击 `K12QuestionBank.bat`（自动调用 `pythonw` / `pyw`，不弹黑框；找不到 Python 时给出安装提示并暂停，不会闪退） |
 | 安装行为 | 免安装、不写注册表、不需要管理员权限；卸载 = 删除解压目录 |
@@ -239,13 +239,14 @@
 python desktop\src\app.py --self-test
 ```
 
-输出 `SELF-TEST OK (17/17)` 即表示：Tk 界面可真实启动 → 内置题库 130,591 题导入成功 → 有题库后不再重复导入 → 中文表头 `.json.gz` 导入与排重 → 五种格式导出 → 关键词筛选 → 「全部题库」页刷新显示 130,592 题，全部通过。
+输出 `SELF-TEST OK (22/22)` 即表示：Tk 界面可真实启动 → 内置题库 130,591 题导入成功 → 有题库后不再重复导入 → 中文表头 `.json.gz` 导入与排重 → 五种格式导出 → 关键词筛选 → 「全部题库」页刷新显示 130,592 题 → 知识点地图 82 册 / 1,693 点、树形目录含初中五科、五科提示词与内容感知出题可用，全部通过。
 
 ### 没有 Windows 机器，怎么验证与发版
 
 - 仓库自带 GitHub Actions 工作流 [`.github/workflows/windows.yml`](.github/workflows/windows.yml)：每次推送在 `windows-latest` 上跑自检 → 打 Windows zip → **解压产物后再跑一遍自检**；`macos-latest` 同步跑回归
 - 打 `v*` 标签时自动把 Windows zip 上传到对应 Release，无需本地 Windows 环境
 - v1.15.0 发布记录：Windows 任务 50 秒全绿（自检 17/17，解压后 17/17）；macOS 17/17
+- v1.16.0 发布记录：Windows 任务全绿（自检 22/22，解压后 22/22）；macOS 22/22
 - 尚未做的：Windows 界面的人工目视验收（排版细节、文件对话框样式）。遇到显示问题欢迎带截图或 `crash.log` 提 Issue
 
 ### 已知限制
@@ -259,8 +260,8 @@ python desktop\src\app.py --self-test
 
 到 [Releases](https://github.com/mtvtopcom/k12-question-bank/releases/latest) 按系统下载：
 
-- **macOS**：`K12-Question-Bank-v1.15.0-macos.zip`，解压后双击 `K12 题库工厂.app`。首次打开若提示「未验证的开发者」，右键 → 打开即可。
-- **Windows**：`K12-Question-Bank-v1.15.0-windows.zip`，解压后双击 `K12QuestionBank.bat`。需要先装 [python.org](https://www.python.org/downloads/windows/) 的 Python 3.9+（默认自带 tkinter，安装时勾选 Add to PATH）；无需管理员权限，数据放在 `%APPDATA%\K12题库工厂\`。详见 [Windows 版发布说明](#windows-版发布说明v1150)。
+- **macOS**：`K12-Question-Bank-v1.16.0-macos.zip`，解压后双击 `K12 题库工厂.app`。首次打开若提示「未验证的开发者」，右键 → 打开即可。
+- **Windows**：`K12-Question-Bank-v1.16.0-windows.zip`，解压后双击 `K12QuestionBank.bat`。需要先装 [python.org](https://www.python.org/downloads/windows/) 的 Python 3.9+（默认自带 tkinter，安装时勾选 Add to PATH）；无需管理员权限，数据放在 `%APPDATA%\K12题库工厂\`。详见 [Windows 版发布说明](#windows-版发布说明v1160)。
 
 **安装包已内置 13 万道题，打开即用，不需要配置 API Key**。
 
@@ -347,19 +348,21 @@ CSV / Excel 12 列顺序：`topic_id, topic_name, stem, option_a, option_b, opti
 
 ## 知识点地图
 
-依据 2022 版义务教育课程标准（幼儿园为《3-6 岁儿童学习与发展指南》）独立梳理，**63 册 / 1,225 个知识点**全部完成，每条含课标领域、学习目标、难度、认知层级、前置关系、易错点、权威来源等 15 个字段。
+依据 2022 版义务教育课程标准（幼儿园为《3-6 岁儿童学习与发展指南》）与 2024 审定新教材独立梳理，**82 册 / 1,693 个知识点**全部完成，每条含课标领域、学习目标、难度、认知层级、前置关系、易错点、权威来源等 15 个字段。
 
-| 学段 | 语文 | 数学 | 英语 | 小计 |
-| --- | ---: | ---: | ---: | ---: |
-| 幼儿园（小 / 中 / 大班） | 36 | 42 | 30 | 108 |
-| 小学（1—6 年级） | 264 | 242 | 192 | 698 |
-| 初中（7—9 年级） | 156 | 144 | 119 | 419 |
-| **合计** | **456** | **428** | **341** | **1,225** |
+| 学段 | 语文 | 数学 | 英语 | 地理 | 历史 | 生物 | 物理 | 化学 | 小计 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 幼儿园（小 / 中 / 大班） | 36 | 42 | 30 | — | — | — | — | — | 108 |
+| 小学（1—6 年级） | 264 | 242 | 192 | — | — | — | — | — | 698 |
+| 初中（语数英 7—9 年级；地理、生物 7—8 年级；物理 8—9 年级；化学 9 年级） | 156 | 144 | 119 | 100 | 133 | 93 | 88 | 54 | 887 |
+| **合计** | **456** | **428** | **341** | **100** | **133** | **93** | **88** | **54** | **1,693** |
 
-- **结构校验**：`validate.py` 报 0 错误 / 0 警告（领域合法性、前置引用、ID 唯一、字段完整、难度与认知层级一致）
-- **交叉验证**：与课标全文逐条机器比对，156 条高风险事实点联网复核，修正后 0 错误 / 0 警告，见 [`CROSS_VALIDATION.md`](knowledge-map/CROSS_VALIDATION.md)
-- **颗粒度**：每册 10—27 个知识点，平均 19.4 个；63 册无空壳
-- 课标领域：数学（数与代数 / 图形与几何 / 统计与概率 / 综合与实践）、语文（六大学习任务群）、英语（六要素 × 三主题范畴）
+- **结构校验**：`validate.py` 报 0 错误 / 0 警告（领域合法性、主题归属、前置引用、ID 唯一、字段完整、难度与认知层级一致）
+- **交叉验证**：与 2022 课标原文、2024 审定新教材目录逐条机器比对，高风险事实点联网复核，修正后 0 错误 / 0 警告，见 [`CROSS_VALIDATION.md`](knowledge-map/CROSS_VALIDATION.md)
+- **颗粒度**：每册 10—35 个知识点，平均 20.6 个；82 册无空壳
+- 课标领域：数学（四大领域）、语文（六大学习任务群）、英语（六要素 × 三主题范畴）、地理（认识全球 / 认识区域 / 地理工具与地理实践 / 跨学科主题学习）、历史（六大板块 + 跨学科主题学习）、生物（七大学习主题）、物理（物质 / 运动和相互作用 / 能量 / 实验探究 / 跨学科实践）、化学（五大学习主题）
+- **初中五科新增 19 册 / 468 条**（2026-12-23）：地理 4 册 100 条、历史 6 册 133 条、生物 4 册 93 条、物理 3 册 88 条、化学 2 册 54 条，按实际开课年级建册，逐章/逐课对齐 2024 审定新教材
+- **五科已接入桌面端与出题管道**：知识树 / 筛选 / 统计、提示词（各科专属示例）、内容感知出题（含术语与公式填空）、大模型任务、题库导入导出与中文科名映射均支持；出厂快照同步更新为 82 册 / 1,693 点
 
 单条字段规范见 [`knowledge-map/SCHEMA.md`](knowledge-map/SCHEMA.md)，逐册梳理工作流见 [`knowledge-map/README.md`](knowledge-map/README.md)。
 
@@ -393,7 +396,7 @@ k12-question-bank/
 │   └── pipeline.py              # 主调度
 ├── knowledge-map/               # 知识点地图（唯一数据源）
 │   ├── SCHEMA.md                # 字段规范
-│   ├── taxonomy/                # 课标领域 + 63 册清单
+│   ├── taxonomy/                # 课标领域（含初中五科主题表）+ 82 册清单
 │   ├── data/                    # 各册知识点定义（元组式源文件）
 │   ├── volumes/                 # 生成的分册知识点 JSON（下游消费）
 │   └── tools/                   # build_volumes / validate / merge / progress
@@ -404,7 +407,7 @@ k12-question-bank/
 │   ├── src/                     # app.py / store.py / prompt.py / bank_import.py / seed_bank.py
 │   │                            # plat.py（平台差异）/ self_test.py（--self-test 自检）
 │   ├── seed/                    # 内置样题库（gzip 约 19MB，随安装包分发）
-│   ├── original/                # 63 册 / 1,225 点出厂快照
+│   ├── original/                # 82 册 / 1,693 点出厂快照
 │   ├── build_app.py             # macOS：生成 .app
 │   └── build_win.py             # Windows：生成免安装 zip（bat 启动器 + README.txt）
 ├── data/                        # 运行时数据（.db 已 gitignore）
@@ -423,13 +426,13 @@ k12-question-bank/
 下载 `题库/*.json.gz`，软件可直接导入；其他系统用 `gzip + json` 读取，字段为中文表头（题干 / 选项A—D / 答案 / 解析 / 难度…），映射到自己的 schema 即可。CSV / Excel 为 12 列固定表头。
 
 **支持哪些教材版本和年级？**
-小学 1—6 年级、初中 7—9 年级，语文 / 数学 / 英语，共 54 册、18 个年级学期、679 个单元；知识点按国家课标梳理，不绑定某一出版社的教材目录。
+小学 1—6 年级、初中 7—9 年级，共 82 册 / 1,693 个知识点：语数英 63 册（幼儿园 + 小学 + 初中），初中地理 4 册、历史 6 册、生物 4 册、物理 3 册、化学 2 册（对齐 2024 审定新教材）。知识点按 2022 版国家课标梳理。
 
 **需要 API Key 或联网吗？**
 用内置题库、提示词生成、本地模板引擎都不需要，完全离线。只有「大模型 API 生成」需要你自己的 Key 并联网，Key 只存本机（权限 600）。
 
 **Windows 能用吗？**
-能，v1.15.0 起正式支持 Windows 10/11。下载 `K12-Question-Bank-v1.15.0-windows.zip` 免安装包，装好 python.org 的 Python 3.9+ 后双击 `K12QuestionBank.bat` 即可；首次启动同样自动导入 130,591 题，数据在 `%APPDATA%\K12题库工厂\`。Windows 版由 GitHub Actions 的 `windows-latest` 每次提交自动跑完整自检（真实 Tk 界面启动 + 导入导出 + 刷新题库页），命令行为 `python desktop\src\app.py --self-test`。Linux 未打包，源码（Python 3.9+ 与 Tk）理论可运行但未验证。
+能，v1.15.0 起正式支持 Windows 10/11。下载 `K12-Question-Bank-v1.16.0-windows.zip` 免安装包，装好 python.org 的 Python 3.9+ 后双击 `K12QuestionBank.bat` 即可；首次启动同样自动导入 130,591 题，数据在 `%APPDATA%\K12题库工厂\`。Windows 版由 GitHub Actions 的 `windows-latest` 每次提交自动跑完整自检（真实 Tk 界面启动 + 导入导出 + 刷新题库页），命令行为 `python desktop\src\app.py --self-test`。Linux 未打包，源码（Python 3.9+ 与 Tk）理论可运行但未验证。
 
 **想继续扩题到 30 万、50 万，怎么加速？**
 先减 token 再加并发：① 用精简提示词（默认已开）；② 「同时生成」从 4 调到 8—16；③ 多 Key 轮换；④ 关掉深度思考（默认已开）。按每题 250 token、100 token/秒估算，10 万题 16 路约 4—5 小时。
@@ -445,7 +448,7 @@ v1.4.3 起等待时显示「已等待 N 秒」，重试写明第几次与间隔�
 
 ## 路线图
 
-- [x] 按册补齐全部 63 册知识点地图
+- [x] 按册补齐全部 82 册知识点地图（语数英 63 册 + 初中地理 / 历史 / 生物 / 物理 / 化学 19 册）
 - [x] macOS 桌面管理台（浏览 / 筛选 / 编辑 / 校验 / 导出 / 撤销 / 现场出题）
 - [x] v1.3.0：双模块重构（知识点管理 + AI 提示词）
 - [x] v1.3.1：品牌统一为「K12 题库工厂」+ Logo 图标、AI 提示词页筛选联动与参数增强
@@ -472,6 +475,7 @@ v1.4.3 起等待时显示「已等待 N 秒」，重试写明第几次与间隔�
 - [x] v1.13.1：修复「从 API 题库合并」弹框跟随 macOS 深色模式整块变黑的问题——弹框列表显式用白底深字，并把整个 App 的 AppKit 外观固定为 Aqua，系统提示框、下拉菜单、窗口标题栏也一并保持白天外观
 - [x] v1.14.0：题库累计 **130,591 题**入库（10 万题目标达成）；按学段学科拆成 6 份 gzip JSON（`.json.gz`）公开到 `题库/`，整目录 18.4MB（未压缩约 124MB），附 manifest、每类前 30 题预览与署名说明（CC BY 4.0）；安装包内置同批样题，新装首启动自动导入「全部题库」，并新增「工具 → 导入内置样题库…」按 ID + 内容排重补题；导入支持 `.json.gz`
 - [x] v1.15.0：正式支持 Windows 10/11（免安装 zip + `K12QuestionBank.bat`，与 macOS 同一套源码）；平台差异集中到 `plat.py`（微软雅黑 UI / Consolas 字体、DPI 感知、`os.startfile`、Ctrl 文案、Windows 证书提示）；新增 `--self-test` 全链路自检与 GitHub Actions `windows-latest` / `macos-latest` 双平台 CI，打 tag 自动把 Windows 包挂到 Release
+- [x] v1.16.0：初中地理 / 历史 / 生物 / 物理 / 化学五科接入桌面端与出题管道——知识树 / 学科筛选 / 状态栏统计支持 8 科，提示词内置五科示例与「全一册」学期，内容感知生成器支持「说法 / 误区」题型与术语 / 公式填空（五科 468 点每点可出 11—15 题），出厂快照更新为 82 册 / 1,693 点，自检扩至 22 项
 - [x] 内容感知型模板生成器 v1.2.1（考知识内容而非知识点档案，全库约 1.1 万题容量）
 - [x] 桌面端集成本地出题：单点 / 批量生成、题目预览、JSONL / CSV 导出
 - [ ] 全库质量报告（题量已于 v1.14.0 达到 130,591 题，质量报告待补）

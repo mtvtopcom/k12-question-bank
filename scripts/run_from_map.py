@@ -8,6 +8,7 @@
 用法：
   python3 scripts/run_from_map.py --try-run          # 用模板引擎小批量试跑（无需API key）
   python3 scripts/run_from_map.py --subject math --per-topic 5
+  python3 scripts/run_from_map.py --subject geography --try-run --limit 3   # 初中五科
   export DEEPSEEK_API_KEY=sk-xxx
   python3 scripts/run_from_map.py --per-topic 24 --resume   # 全量
 """
@@ -28,7 +29,7 @@ MAP_TOPICS = os.path.join(PROJECT_ROOT, "knowledge-map", "output", "knowledge_po
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--per-topic", type=int, default=10, help="每知识点题量")
-    ap.add_argument("--subject", default=None, help="只生成某学科（math/chinese/english）")
+    ap.add_argument("--subject", default=None, help="只生成某学科（math/chinese/english/geography/history/biology/physics/chemistry）")
     ap.add_argument("--resume", action="store_true", help="断点续传")
     ap.add_argument("--try-run", action="store_true", help="试跑模式：只用模板引擎+小配额")
     ap.add_argument("--limit", type=int, default=0, help="最多处理多少个知识点")
@@ -48,7 +49,7 @@ def main():
         args.subject = args.subject or "math"
         args.per_topic = min(args.per_topic, 6)
         args.limit = args.limit or 10
-        print("[试跑模式] 仅模板引擎 + 数学科目 + 小配额")
+        print(f"[试跑模式] 仅模板引擎（内容感知）+ {args.subject} 科目 + 小配额")
 
     pipe = Pipeline(cfg, resume=args.resume, verbose=True)
     topics = pipe.load_topics(path=MAP_TOPICS, subject_filter=args.subject,

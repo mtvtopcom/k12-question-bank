@@ -11,7 +11,9 @@ Windows / macOS 机器）真实启动一次应用并验证核心链路：
    第一次新增 1 题，第二次新增 0、重复 1（排重生效）；
 4. 五种格式（JSON / TXT / CSV / TSV / XLSX）各导出一次，核对文件非空、
    JSON 可解析、XLSX 是合法 zip；
-5. 真实刷新「全部题库」页，核对题量统计与关键词筛选能看到刚导入的题。
+5. 真实刷新「全部题库」页，核对题量统计与关键词筛选能看到刚导入的题；
+6. 核对五科接入：82 册 / 1693 点、树形目录含地理/历史/生物/物理/化学、
+   五科提示词与内容感知出题可用。
 
 弹框在自检里被替换成记录器，不会卡住无头环境。全部通过退出码 0，否则 1。
 """
@@ -81,6 +83,30 @@ def run() -> int:
         check("状态栏题量为 130,591", "130591" in app.lbl_stat.cget("text").replace(",", ""),
               app.lbl_stat.cget("text")[:80])
         check("有题库后不会再次自动导入", seed_bank.should_auto_seed()[0] is False)
+
+        # 1b) 五科接入：82 册 / 1693 点、树形目录五科齐全、提示词与内容感知出题可用
+        import store
+        st = store.stats()
+        check("知识点地图 82 册 / 1693 点", st["volumes"] == 82 and st["points"] == 1693,
+              f"{st['volumes']} 册 / {st['points']} 点")
+        new_subjects = ("geography", "history", "biology", "physics", "chemistry")
+        check("树形目录含初中五科",
+              all(app.tree.exists(f"subject::junior::{s}") for s in new_subjects),
+              "、".join(store.SUBJECT_NAMES.get(s, s) for s in new_subjects))
+        check("学科映射含五科中文名",
+              all(api_bank.SUBJECT_NAMES.get(s) and bank_import.SUBJECT_TO_CODE.get(api_bank.SUBJECT_NAMES[s]) == s
+                  for s in new_subjects))
+        try:
+            p_text = store.build_point_prompt("junior-g7-s1-geography-K007", 3)
+            check("地理知识点提示词含地理示例", "地球公转" in p_text and "地理" in p_text,
+                  f"{len(p_text)} 字")
+        except Exception as exc:  # noqa: BLE001
+            check("地理知识点提示词含地理示例", False, f"{type(exc).__name__}: {exc}")
+        try:
+            qs = store.generate_for_point("junior-g7-s1-geography-K007", 5)
+            check("地理知识点内容感知出题", len(qs) >= 3, f"{len(qs)} 题")
+        except Exception as exc:  # noqa: BLE001
+            check("地理知识点内容感知出题", False, f"{type(exc).__name__}: {exc}")
 
         # 2) 中文表头 .json.gz 导入 + 排重：用同一入口 import_paths 跑两次
         sample = {

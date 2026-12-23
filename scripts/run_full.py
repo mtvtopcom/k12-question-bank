@@ -26,7 +26,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", type=int, default=100000, help="目标题量")
     ap.add_argument("--resume", action="store_true", help="断点续传，跳过已完成知识点")
-    ap.add_argument("--subject", default=None, help="只生成某个科目（math/chinese/english）")
+    ap.add_argument("--subject", default=None, help="只生成某个科目（math/chinese/english/geography/history/biology/physics/chemistry）")
     ap.add_argument("--per-topic", type=int, default=0, help="覆盖每知识点配额")
     ap.add_argument("--no-llm", action="store_true", help="禁用 LLM（只用模板引擎）")
     args = ap.parse_args()

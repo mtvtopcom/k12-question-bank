@@ -7,7 +7,7 @@
         README.txt                 # 使用说明（含来源与许可、自检命令）
         desktop/src/*.py           # 应用源码（跨平台同一套）
         desktop/seed/              # 内置样题库（gzip 约 19MB，首启动自动导入）
-        desktop/original/          # 63 册 / 1225 点出厂快照
+        desktop/original/          # 82 册 / 1693 点出厂快照
         knowledge-map/ src/ assets/  # 知识点地图、生成管道、Logo
     output/K12-Question-Bank-v<ver>-windows.zip
 

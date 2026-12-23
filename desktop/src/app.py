@@ -29,7 +29,7 @@ import seed_bank  # noqa: E402
 import plat  # noqa: E402
 
 APP_TITLE = "K12 题库工厂"
-VERSION = "1.15.0"
+VERSION = "1.16.0"
 
 # 难度 1-4 的文字描述（界面统一显示，不再写「难度1」）
 DIFFICULTY_LABEL = {1: "容易", 2: "中等", 3: "较难", 4: "难"}
@@ -38,7 +38,9 @@ DIFFICULTY_CODE = {v: k for k, v in DIFFICULTY_LABEL.items()}
 # 模块二（选择知识点生成内容）的筛选值映射（界面显示 → 数据层代码）
 # 「全部」为默认值，映射到空串表示不筛选
 AI_STAGE = {"全部": "", "幼儿园": "kg", "小学": "primary", "初中": "junior"}
-AI_SUBJECT = {"全部": "", "语文": "chinese", "数学": "math", "英语": "english"}
+AI_SUBJECT = {"全部": "", "语文": "chinese", "数学": "math", "英语": "english",
+              "地理": "geography", "历史": "history", "生物": "biology",
+              "物理": "physics", "化学": "chemistry"}
 AI_GRADE = {"全部": "", "小班": "k1", "中班": "k2", "大班": "k3",
             "一年级": "g1", "二年级": "g2", "三年级": "g3",
             "四年级": "g4", "五年级": "g5", "六年级": "g6",
@@ -1096,7 +1098,7 @@ class App:
         if not pairs:
             return ""
         stage_order = {"kg": 0, "primary": 1, "junior": 2}
-        subject_order = {"chinese": 0, "math": 1, "english": 2}
+        subject_order = store.SUBJECT_ORDER
         buckets = {}
         for _kp, vol in pairs:
             key = (vol.get("stage") or "", vol.get("grade") or "",
@@ -2426,7 +2428,7 @@ class App:
                        for g in stages[stage].values() for x in g.values() for v in x)
             self.tree.insert("", "end", sid, text=f"{sname}（{n_vol} 册 / {n_pt} 点）",
                              open=opened.get(sid, False))
-            for subject in ("chinese", "math", "english"):
+            for subject in store.SUBJECT_ORDER:
                 if subject not in stages[stage]:
                     continue
                 suname = self.tax["subject_names"].get(subject, subject)
@@ -2710,7 +2712,7 @@ class App:
         self.reload_all()
 
     def restore_original_config(self):
-        """整库恢复为软件安装时的原始配置（63 册 / 1225 个知识点）。"""
+        """整库恢复为软件安装时的原始配置（82 册 / 1693 个知识点）。"""
         info = store.original_info()
         if not info:
             messagebox.showerror(
@@ -2861,7 +2863,7 @@ class App:
 
     def _update_status(self):
         s = store.stats()
-        parts = [f"{store.STAGE_NAMES[k]} {v.get('chinese',0)+v.get('math',0)+v.get('english',0)}"
+        parts = [f"{store.STAGE_NAMES[k]} {sum(v.values())}"
                  for k, v in s["by_stage"].items()]
         try:
             api_total = api_bank.stats(api_bank.BANK_API)["total"]
@@ -2976,7 +2978,7 @@ class App:
 2. 顶部可按关键词、难度、认知层级筛选；点列标题排序。列表含学科、年级列。
 3. 双击列表项或点「新增/编辑/删除」管理知识点，改动写入 volumes/ 下的 JSON，
    自动备份到 desktop/backups/ 并记入 changelog.jsonl；「撤销」恢复上次快照。
-4. 「恢复原始配置」把整库还原为软件安装时的 63 册 / 1225 个知识点：
+4. 「恢复原始配置」把整库还原为软件安装时的 82 册 / 1693 个知识点：
    恢复前自动整库备份，误操作可再点「撤销」回到恢复前状态。
 5. 「运行校验」调用结构校验 + 字段校验 + 课标交叉校验三套脚本。
 

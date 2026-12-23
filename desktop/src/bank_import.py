@@ -38,7 +38,11 @@ _PKG_REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
 
 SUBJECT_TO_CODE = {
     "语文": "chinese", "数学": "math", "英语": "english",
+    "地理": "geography", "历史": "history", "生物": "biology",
+    "物理": "physics", "化学": "chemistry",
     "chinese": "chinese", "math": "math", "english": "english",
+    "geography": "geography", "history": "history", "biology": "biology",
+    "physics": "physics", "chemistry": "chemistry",
 }
 GRADE_TO_CODE = {
     "小班": "k1", "中班": "k2", "大班": "k3",
@@ -210,7 +214,7 @@ _TAX_CACHE: Optional[Dict[str, Any]] = None
 def _taxonomy_index() -> Dict[str, Any]:
     """按册 / 知识点 ID / 知识点名称建索引，用于补齐文件里缺失的学科年级。
 
-    只读一次，缓存在进程里；导入几万条也不会反复解析 63 册 JSON。
+    只读一次，缓存在进程里；导入几万条也不会反复解析 82 册 JSON。
     """
     global _TAX_CACHE
     if _TAX_CACHE is not None:
@@ -232,7 +236,7 @@ def _taxonomy_index() -> Dict[str, Any]:
             "stage": str(vol.get("stage") or ""),
             "volume_title": str(vol.get("title") or ""),
             "grade_label": (GRADE_LABELS.get(grade, grade) +
-                            {"s1": "上册", "s2": "下册"}.get(
+                            {"s1": "上册", "s2": "下册", "full": "全一册"}.get(
                                 str(vol.get("term") or ""), "")),
         }
         vid = str(vol.get("volume_id") or "")
@@ -282,7 +286,10 @@ def _grade_code(value: Any) -> str:
     if not text:
         return ""
     key = re.sub(r"[（(].*?[)）]", "", text)
-    key = re.sub(r"(?:上|下)?册?$", "", key).strip() or key
+    for suffix in ("全一册", "上册", "下册"):
+        if key.endswith(suffix):
+            key = key[:-len(suffix)].strip()
+            break
     code = GRADE_TO_CODE.get(text) or GRADE_TO_CODE.get(key) or ""
     if not code and text[:1].lower() in ("g", "k") and text[1:].isdigit():
         code = text.lower()
